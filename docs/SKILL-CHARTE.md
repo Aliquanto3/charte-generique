@@ -20,15 +20,15 @@ Dans les commandes ci-dessous, `${CLAUDE_PLUGIN_ROOT}` est la racine du plugin. 
 Dépôt neuf ou sans charte. Le skill demande les supports, puis lance :
 
 ```sh
-uv run --no-project python -I "${CLAUDE_PLUGIN_ROOT}/skills/charte/outils/installer.py" --cible <dépôt> --supports web,readme [--dossier static/charte] [--forcer] [--seulement polices,favicon,pictogramme]
+uv run --no-project python -I "${CLAUDE_PLUGIN_ROOT}/skills/charte/outils/installer.py" --cible <dépôt> --supports web,readme [--dossier static/charte] [--forcer] [--seulement polices,favicon,pictogramme,design]
 ```
 
 - `--supports` : liste séparée par des virgules parmi `web`, `streamlit`, `python`, `office`, `readme`.
 - `--dossier` : dossier de destination dans le dépôt cible.
 - `--forcer` : écrase les fichiers qui existent déjà. Sans lui, l'outil refuse d'écraser.
-- `--seulement` : ne pose que certains groupes parmi ceux des supports demandés : `polices` (polices et licences), `favicon`, `pictogramme`, `css`, ou un nom de fichier exact. Utile pour ajouter les polices manquantes à un dépôt déjà migré : `--supports web --seulement polices`. Un groupe sans fichier correspondant est refusé.
+- `--seulement` : ne pose que certains groupes parmi ceux des supports demandés : `polices` (polices et licences), `favicon`, `pictogramme`, `css`, `design` (le seul `DESIGN.md`), ou un nom de fichier exact. Utile pour ajouter les polices manquantes à un dépôt déjà migré : `--supports web --seulement polices`. Un groupe sans fichier correspondant est refusé.
 
-Il copie les fichiers utiles de `dist/` et les polices, avec leurs licences OFL. Les licences se nomment `polices/OFL-<famille en minuscules, sans espace ni tiret>.txt` (`OFL-sora.txt`, `OFL-atkinsonhyperlegible.txt`, `OFL-jetbrainsmono.txt`) : même nom dans la charte et dans le dépôt cible. Il affiche les fichiers posés et l'extrait à ajouter au `CLAUDE.md` du dépôt cible.
+Il copie les fichiers utiles de `dist/` et les polices, avec leurs licences OFL. Les licences se nomment `polices/OFL-<famille en minuscules, sans espace ni tiret>.txt` (`OFL-sora.txt`, `OFL-atkinsonhyperlegible.txt`, `OFL-jetbrainsmono.txt`) : même nom dans la charte et dans le dépôt cible. Il pose aussi `DESIGN.md` à la racine du dépôt cible (pas dans le dossier de la charte) : la charte au format ouvert [design.md](https://github.com/google-labs-code/design.md), que Codex, Cursor et tout agent de code lisent sans le plugin. Un `DESIGN.md` existant n'est pas écrasé sans `--forcer` ; l'outil le signale. Contrôle facultatif, hors CI, qui demande Node : `npx -p @google/design.md designmd lint DESIGN.md` (zéro erreur et zéro avertissement attendus sur le fichier généré). Il affiche les fichiers posés et l'extrait à ajouter au `CLAUDE.md` du dépôt cible.
 
 ## Mode `audit`
 

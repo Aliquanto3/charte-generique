@@ -75,3 +75,29 @@ def test_licences_nommees_selon_la_convention():
     attendu = {"OFL-" + r["familles"][0].lower().replace(" ", "").replace("-", "") + ".txt" for r in charger()["police"].values()}
     assert attendu == set(installer.LICENCES)
     assert all((installer.POLICES / n).is_file() for n in attendu)
+
+
+def test_design_md_pose_a_la_racine_sans_ecraser(tmp_path, capsys):
+    args = ["--cible", str(tmp_path), "--supports", "web"]
+    assert installer.main(args) == 0
+    assert (tmp_path / "DESIGN.md").read_bytes() == (installer.DIST / "DESIGN.md").read_bytes()
+    assert not (tmp_path / "static" / "charte" / "DESIGN.md").exists()
+    assert "DESIGN.md" in capsys.readouterr().out
+    (tmp_path / "DESIGN.md").write_text("local", encoding="utf-8")
+    assert installer.main([*args, "--forcer"]) == 0
+    assert (tmp_path / "DESIGN.md").read_bytes() == (installer.DIST / "DESIGN.md").read_bytes()
+    autre = tmp_path / "b"
+    autre.mkdir()
+    (autre / "DESIGN.md").write_text("local", encoding="utf-8")
+    capsys.readouterr()
+    assert installer.main(["--cible", str(autre), "--supports", "web"]) == 0
+    assert (autre / "DESIGN.md").read_text(encoding="utf-8") == "local"
+    assert "laissé tel quel" in capsys.readouterr().out
+
+
+def test_seulement_design(tmp_path):
+    assert installer.main(["--cible", str(tmp_path), "--supports", "web", "--seulement", "design"]) == 0
+    assert (tmp_path / "DESIGN.md").is_file() and not (tmp_path / "static").exists()
+    autre = tmp_path / "b"
+    assert installer.main(["--cible", str(autre), "--supports", "web", "--seulement", "favicon"]) == 0
+    assert not (autre / "DESIGN.md").exists()

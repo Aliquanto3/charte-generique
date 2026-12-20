@@ -342,6 +342,115 @@ def favicon(j: dict) -> str:
     )
 
 
+# --- DESIGN.md (format ouvert google-labs-code/design.md) ---------------------------------------
+
+# (composant, fond, texte) : paires d'usage, chacune à 4,5:1 au moins (contrôlées par `contrastes.py`).
+COMPOSANTS = [
+    ("page", "fond", "texte"), ("surface", "surface", "texte"), ("surface-attenuee", "surface", "texte-attenue"),
+    ("panneau", "surface-alt", "texte"), ("lien", "surface", "primaire"),
+    ("bouton-principal", "bouton", "sur-bouton"), ("bouton-principal-survol", "bouton-survol", "sur-bouton"),
+    ("pastille-primaire", "primaire", "sur-primaire"), ("bandeau-accent", "accent-doux", "accent-texte"),
+    ("bandeau-alerte", "alerte-doux", "alerte-texte"), ("bandeau-erreur", "erreur-doux", "erreur"),
+    ("bandeau-succes", "succes-doux", "succes"),
+]
+TYPO_DESIGN = [  # (nom, rôle de police, jeton de taille, graisse, interligne)
+    ("headline-xl", "titres", "titre-1", None, 1.2), ("headline-lg", "titres", "titre-2", None, 1.2),
+    ("headline-md", "titres", "titre-3", None, 1.2), ("headline-sm", "titres", "titre-4", None, 1.2),
+    ("body-lg", "texte", "grand", None, 1.5), ("body-md", "texte", "base", None, 1.5),
+    ("body-sm", "texte", "petit", None, 1.5), ("caption", "texte", "legende", None, 1.5),
+    ("code", "code", "petit", None, 1.5),
+]
+RAYONS_DESIGN = {"petit": "sm", "moyen": "md", "grand": "lg", "pilule": "full"}
+
+
+def _yaml_str(s: str) -> str:
+    return json.dumps(s, ensure_ascii=False)  # une chaîne JSON est une chaîne YAML valide
+
+
+def design_md(j: dict) -> str:
+    s, c = j["sombre"], j["clair"]
+    def police(r: str) -> str:
+        return _yaml_str(j["police"][r]["familles"][0])
+
+    lignes = ["---", "version: alpha", 'name: "Charte générique"',
+              f"description: \"Charte graphique sobre, sombre d'abord, version {j['version']}, contrastes WCAG 2.1 AA vérifiés.\"",
+              "colors:", f"  primary: {_yaml_str(s['primaire'])}"]
+    utiles = sorted({r for _, b, t in COMPOSANTS for r in (b, t)}, key=lambda r: list(s).index(r))
+    for theme, t in (("dark", s), ("light", c)):
+        lignes.append(f"  {theme}:")
+        lignes += [f"    {r}: {_yaml_str(t[r])}" for r in utiles]
+    lignes.append("typography:")
+    for nom, role, taille, _, inter in TYPO_DESIGN:
+        graisse = j["police"][role]["graisse"]
+        lignes += [f"  {nom}:", f"    fontFamily: {police(role)}", f"    fontSize: {j['taille'][taille]}px", f"    fontWeight: {graisse}",
+                   f"    lineHeight: {inter}"]
+    lignes.append("rounded:")
+    lignes += [f"  {RAYONS_DESIGN[k]}: {v}px" for k, v in j["rayon"].items()]
+    lignes.append("spacing:")
+    lignes += [f"  s{k}: {v}px" for k, v in j["espacement"].items()]
+    lignes.append("components:")
+    for theme in ("dark", "light"):
+        for nom, fond, texte in COMPOSANTS:
+            bouton = nom.startswith("bouton")
+            tfond = "{colors.primary}" if (theme == "dark" and nom == "lien") else None
+            lignes += [f"  {theme}-{nom}:", f"    backgroundColor: \"{{colors.{theme}.{fond}}}\"",
+                       f"    textColor: \"{tfond or '{colors.' + theme + '.' + texte + '}'}\"",
+                       f"    typography: \"{{typography.{'body-md' if bouton else 'body-sm'}}}\""]
+            if bouton or nom.startswith(("bandeau", "pastille")):
+                lignes.append(f"    rounded: \"{{rounded.{'md' if bouton else 'sm'}}}\"")
+            if bouton or nom.startswith("bandeau"):
+                lignes.append('    padding: "{spacing.s3}"')
+    lignes.append("---")
+    pol, foc = j["police"], j["focus"]
+    corps = f"""
+# Charte générique
+
+{ENTETE}.
+
+## Overview
+
+Charte sobre et lisible, sombre d'abord. Tout texte atteint 4,5:1 sur son fond et toute marque non textuelle 3:1.
+Le sens ne passe jamais par la seule couleur : un statut porte une icône ou un libellé.
+Un seul geste fort par écran : le bouton principal, neutre et très contrasté. Le bleu sert à naviguer et à sélectionner, l'or à signaler.
+
+## Colors
+
+- Les couleurs vivent dans `colors.dark` (thème par défaut) et `colors.light` ; `primary` est le bleu du thème sombre.
+- Bouton principal : `bouton` sur `sur-bouton`, jamais un aplat bleu. Boutons secondaires : contour `trait-fort` sur `surface`.
+- Liens : `primaire`, toujours soulignés dans le texte courant, `primaire-vif` au survol.
+- Statuts : texte coloré sur un fond doux (`*-doux`), toujours avec une icône ou un libellé. L'or : `accent` pour les filets, `accent-texte` pour le texte.
+- Aucune couleur en dur : on prend les valeurs dans les jetons ou dans les fichiers de `dist/`.
+
+## Typography
+
+- Titres : {pol['titres']['familles'][0]} {pol['titres']['graisse']}.
+- Texte et interface : {pol['texte']['familles'][0]} 400 et 700. Code : {pol['code']['familles'][0]}.
+- Polices sous licence OFL, servies localement, sans CDN. Repli : la pile sans sa première police.
+- Échelle (px) : {', '.join(f"{k} {v}" for k, v in j['taille'].items())}.
+
+## Layout
+
+Espacements de 4 à 64 px (`s1` à `s8`). Fond uni, sans motif ni grille. Traits de 1 px.
+
+## Shapes
+
+Rayons : `sm` pour les champs et pastilles, `md` pour les boutons et cartes, `lg` pour les panneaux et modales, `full` pour les badges.
+
+## Components
+
+Chaque paire fond/texte ci-dessus respecte 4,5:1 ou plus.
+Anneau de focus de {foc['largeur']} px, décalé de {foc['decalage']} px, visible sur tout élément interactif.
+
+## Do's and Don'ts
+
+- À faire : prendre les couleurs dans les jetons, doubler la couleur d'un statut par une icône ou un libellé, souligner les liens du texte courant.
+- À ne pas faire : coder une couleur en dur, faire un aplat de bouton en bleu, coder une information par la seule couleur, charger une police depuis un CDN.
+
+Charte complète : `docs/CHARTE.md` du dépôt https://github.com/Aliquanto3/charte-generique ; fichiers prêts à l'emploi dans `dist/`.
+"""
+    return "\n".join(lignes) + "\n" + corps
+
+
 # --- orchestration -----------------------------------------------------------------------------
 
 def fichiers(j: dict) -> dict[str, bytes]:
@@ -361,6 +470,7 @@ def fichiers(j: dict) -> dict[str, bytes]:
     texte["theme-office.xml"] = xml
     texte["pictogramme.svg"] = pictogramme(j)
     texte["favicon.svg"] = favicon(j)
+    texte["DESIGN.md"] = design_md(j)
     out = {k: v.encode("utf-8") for k, v in texte.items()}
     out["charte.thmx"] = thmx(xml)
     return dict(sorted(out.items()))
