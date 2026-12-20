@@ -295,3 +295,59 @@ def test_mplstyle_cles_sans_matplotlib(nom, document):
                         d["axes.prop_cycle"])
     if document:
         assert (d["axes.titlelocation"], d["legend.frameon"], d["figure.dpi"], d["savefig.dpi"]) == ("left", "False", "200", "200")
+
+
+# --- DESIGN.md ---------------------------------------------------------------------------------
+
+def _front_matter(texte):
+    """Petit analyseur du sous-ensemble YAML écrit par generer.py : feuilles `chemin → valeur`, clés en double refusées."""
+    m = re.match(r"---\n(.*?)\n---\n", texte, re.DOTALL)
+    assert m, "front matter absent"
+    feuilles, pile = {}, []
+    for ligne in m.group(1).split("\n"):
+        indent = len(ligne) - len(ligne.lstrip())
+        cle, _, val = ligne.strip().partition(":")
+        del pile[indent // 2:]
+        chemin = ".".join([*pile, cle])
+        assert chemin not in feuilles and chemin not in pile, f"clé en double : {chemin}"
+        if val.strip():
+            feuilles[chemin] = json.loads(val) if val.strip()[0] in '"' else val.strip()
+        else:
+            feuilles[chemin] = None  # groupe
+        pile.append(cle)
+    return feuilles
+
+
+def test_design_md_structure():
+    texte = (DIST / "DESIGN.md").read_text(encoding="utf-8")
+    assert texte.startswith("---\n") and "\r" not in texte
+    f = _front_matter(texte)
+    assert f["version"] == "alpha" and f["name"] == "Charte générique"
+    assert f["colors.primary"] == charger()["sombre"]["primaire"]
+    assert "colors.dark" in f and "colors.light" in f and "typography" in f and "components" in f
+    ordre = re.findall(r"^## (.+)$", texte, re.MULTILINE)
+    attendu = ["Overview", "Colors", "Typography", "Layout", "Shapes", "Components", "Do's and Don'ts"]
+    assert ordre == attendu
+
+
+def test_design_md_references_et_contrastes(j):
+    from couleurs import contraste
+
+    f = _front_matter((DIST / "DESIGN.md").read_text(encoding="utf-8"))
+    refs = {k: v for k, v in f.items() if isinstance(v, str) and v.startswith("{")}
+    assert refs
+    for k, v in refs.items():
+        cible = v.strip("{}")
+        assert cible in f, f"référence cassée {k} → {v}"
+    for theme, nom in (("dark", "sombre"), ("light", "clair")):
+        for k in (k for k in f if k.startswith(f"components.{theme}-") and k.endswith(".backgroundColor")):
+            fond = f[f[k].strip("{}")]
+            texte = f[f[k.replace("backgroundColor", "textColor")].strip("{}")]
+            assert contraste(texte, fond) >= 4.5, f"{k} : {texte} sur {fond}"
+        assert f[f"colors.{theme}.fond"] == j[nom]["fond"]
+
+
+def test_design_md_dans_fichiers(j):
+    import generer
+
+    assert "DESIGN.md" in generer.fichiers(j)

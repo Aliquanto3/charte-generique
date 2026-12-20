@@ -4,7 +4,9 @@ Usage : uv run --no-project python -I installer.py --cible <dépôt> --supports 
         [--dossier static/charte] [--forcer] [--seulement polices,favicon,pictogramme]
 
 `--seulement` ne garde que certains groupes : `polices` (polices et licences), `favicon`, `pictogramme`, `css`,
-ou un nom de fichier exact. Licences : `polices/OFL-<famille en minuscules, sans espace ni tiret>.txt`.
+`design` (le seul `DESIGN.md`), ou un nom de fichier exact. `DESIGN.md` se pose à la racine du dépôt cible (pas dans
+le dossier de la charte), avec tout support ; un `DESIGN.md` existant est laissé tel quel sans `--forcer`. Licences : `polices/OFL-<famille>.txt`
+(famille en minuscules, sans espace ni tiret).
 N'écrase rien sans `--forcer`. Affiche les fichiers posés et l'extrait à coller dans le `CLAUDE.md` du dépôt cible.
 Bibliothèque standard seulement.
 """
@@ -28,6 +30,7 @@ SUPPORTS: dict[str, dict[str, list[str]]] = {
     "office": {"dist": ["charte.thmx", "theme-office.xml"], "polices": TTF},
     "readme": {"dist": ["pictogramme.svg", "mermaid-clair.json", "mermaid-sombre.json"], "polices": []},
 }
+DESIGN = DIST / "DESIGN.md"
 LICENCES = ["OFL-sora.txt", "OFL-atkinsonhyperlegible.txt", "OFL-jetbrainsmono.txt"]
 
 
@@ -83,10 +86,21 @@ def installer(cible: Path, supports: list[str], dossier: str, forcer: bool, seul
     return sorted(fichiers)
 
 
-def extrait_claude_md(dossier: str, supports: list[str]) -> str:
+def poser_design(cible: Path, forcer: bool) -> bool:
+    """Pose `DESIGN.md` à la racine de `cible`. Rend False (rien écrit) s'il existe déjà et que `forcer` est faux."""
+    dest = cible / "DESIGN.md"
+    if dest.exists() and not forcer:
+        return False
+    cible.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(DESIGN, dest)
+    return True
+
+
+def extrait_claude_md(dossier: str, supports: list[str], design: bool = True) -> str:
     return (f"- **Charte graphique** : ce dépôt suit la charte générique (supports : {', '.join(supports)}). "
             f"Les fichiers prêts à l'emploi sont dans `{dossier}/` ; aucune couleur en dur, on les prend dans ces fichiers. "
-            "Contrôle : `/charte audit`. Source : https://github.com/Aliquanto3/charte-generique")
+            + ("Les mêmes règles tiennent en un fichier `DESIGN.md` à la racine, lisible par tout agent de code. " if design else "")
+            + "Contrôle : `/charte audit`. Source : https://github.com/Aliquanto3/charte-generique")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -97,19 +111,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--supports", required=True, help="liste séparée par des virgules : " + ",".join(SUPPORTS))
     ap.add_argument("--dossier", default="static/charte")
     ap.add_argument("--forcer", action="store_true")
-    ap.add_argument("--seulement", help="groupes à installer, séparés par des virgules : " + ",".join(GROUPES))
+    ap.add_argument("--seulement", help="groupes à installer, séparés par des virgules : " + ",".join([*GROUPES, "design"]))
     a = ap.parse_args(argv)
     supports = [s.strip() for s in a.supports.split(",") if s.strip()]
     seulement = [s.strip() for s in a.seulement.split(",") if s.strip()] if a.seulement is not None else None
     try:
-        poses = installer(a.cible, supports, a.dossier, a.forcer, seulement)
+        if seulement is not None and "design" in seulement:
+            plan(supports)  # valide les supports
+            reste = [g for g in seulement if g != "design"]
+            poses = installer(a.cible, supports, a.dossier, a.forcer, reste) if reste else []
+            avec_design = True
+        else:
+            poses = installer(a.cible, supports, a.dossier, a.forcer, seulement)
+            avec_design = seulement is None
     except (ValueError, FileExistsError) as e:
         print(f"Erreur : {e}", file=sys.stderr)
         return 1
-    print(f"Fichiers posés dans {a.cible / a.dossier} :")
-    print("\n".join(f"  {p}" for p in poses))
+    if poses:
+        print(f"Fichiers posés dans {a.cible / a.dossier} :")
+        print("\n".join(f"  {p}" for p in poses))
+    if avec_design:
+        if poser_design(a.cible, a.forcer):
+            print(f"DESIGN.md posé à la racine : {a.cible / 'DESIGN.md'}")
+        else:
+            print(f"DESIGN.md existe déjà dans {a.cible} : laissé tel quel (--forcer pour l'écraser).")
     print("\nÀ coller dans le CLAUDE.md du dépôt cible :\n")
-    print(extrait_claude_md(a.dossier, supports))
+    print(extrait_claude_md(a.dossier, supports, avec_design))
     return 0
 
 
