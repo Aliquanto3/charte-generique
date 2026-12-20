@@ -68,14 +68,15 @@ uv run --group navigateur python -I skills/charte/outils/audit.py [<dépôt>] --
 - Installation : Playwright vient du groupe facultatif `navigateur` du `pyproject.toml` (`uv run --group navigateur …`, ~40 Mo, seulement pour ce mode ; le reste du skill reste en bibliothèque standard). Sans lui : message et code de sortie 2.
 - Navigateur : Edge, puis Chrome, déjà installés (rien à télécharger), puis le Chromium de Playwright. Si aucun n'est lançable, le message propose `uv run --group navigateur playwright install chromium` (~150 Mo) ; rien n'est jamais téléchargé automatiquement.
 - Mesuré :
-  - le contraste de chaque élément porteur de texte : couleur du texte (opacité comprise) contre le fond calculé en remontant les ancêtres et en composant les fonds semi-transparents ; sur un dégradé, le pire arrêt ; sur une image de fond, un constat `revoir` (non mesurable) ;
+  - le contraste de chaque élément porteur de texte : couleur du texte contre le fond calculé en remontant les ancêtres et en composant les fonds semi-transparents et l'opacité des éléments (un élément fondu fond aussi son fond) ; sur un dégradé, le pire point, arrêts et mélanges entre deux arrêts compris ; sur une image de fond ou un dégradé illisible, un constat `revoir` (non mesurable) ;
   - seuils WCAG 2.2 : 4,5:1, ou 3:1 pour le grand texte (≥ 24 px, ou ≥ 18,66 px en gras) ;
-  - états des liens, boutons, champs et `[tabindex]` : repos, survol, focus clavier (avec l'anneau de focus, ≥ 3:1 contre le fond) et désactivé ;
+  - états des liens, boutons, champs et `[tabindex]` : repos, survol, focus clavier (avec l'anneau de focus de l'élément focalisable, ≥ 3:1 contre le fond : contour, ombre ou bordure apparus au focus ; l'anneau par défaut du navigateur, tracé en deux tons, est admis) et désactivé ;
   - jeton par intention : un bouton ou lien dont le libellé, l'`aria-label` ou la classe dit une action destructive (supprimer, effacer, retirer, delete, remove, `danger`, `destructi…`) doit porter la couleur `erreur` du thème (fond, texte ou bordure, ΔE00 < 3) : sinon échec `intention`.
 - Désactivé : mesuré et rapporté en `info`, jamais en échec (WCAG l'exempte).
 - Sortie : par cible et par thème, une ligne par constat (`échec`, `revoir` ou `info`, puis le type `contraste`, `focus`, `intention`, `image` ou `désactivé`, le sélecteur court, le texte tronqué à 30 caractères, l'état et le détail), puis un bilan chiffré. `--markdown` : même contenu en tableau. `--json` ajoute la clé `rendu`.
 - `--strict` : code 1 aussi s'il reste un échec `contraste`, `focus` ou `intention`.
-- Limites : l'opacité d'un ancêtre n'est appliquée qu'au texte, pas aux fonds ; les remplissages SVG derrière un texte SVG ne sont pas vus ; rôles ARIA, navigation clavier complète, taille des cibles et polices restent hors périmètre.
+- Réseau : aucune navigation hors de la machine. Une URL avec `\`, des identifiants (`user@`) ou un partage réseau (`file://hote/…`) est refusée ; une redirection d'une URL locale vers un hôte distant est bloquée avant la requête (premier saut ; l'URL finale est aussi vérifiée). Page inaccessible : message et code 2. Les ressources d'une page locale (polices, images) se chargent normalement.
+- Limites : seule la première ombre portée compte pour l'anneau ; un dégradé est échantillonné (8 pas entre deux arrêts, interpolation sRGB, sans les indications de milieu) ; les remplissages SVG derrière un texte SVG ne sont pas vus ; rôles ARIA, navigation clavier complète, taille des cibles et polices restent hors périmètre.
 
 ## Mode `migrer`
 

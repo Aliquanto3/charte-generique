@@ -46,10 +46,28 @@ def test_fonds_composes_de_l_ancetre_vers_l_element():
 def test_degrade_pire_arret_et_image():
     chaine = [{"couleur": [0, 0, 0, 0], "degrade": [[255, 255, 255, 1], [0, 0, 0, 1]], "image": True}]
     fonds, image = rendu.fonds_possibles(chaine, "#FFFFFF")
-    assert sorted(fonds) == ["#000000", "#FFFFFF"] and image
-    ratio, _, fond = rendu.pire_contraste([128, 128, 128, 1], fonds)
-    assert fond == "#FFFFFF" or fond == "#000000"
-    assert ratio == min(contraste("#808080", "#FFFFFF"), contraste("#808080", "#000000"))
+    assert {"#000000", "#FFFFFF"} <= set(fonds) and len(fonds) == rendu.PAS_DEGRADE + 1 and image
+    ratio, _, fond = rendu.pire_contraste([128, 128, 128, 1], chaine, "#FFFFFF")
+    assert ratio < min(contraste("#808080", "#FFFFFF"), contraste("#808080", "#000000"))  # le pire est un mélange
+    assert fond not in ("#000000", "#FFFFFF")
+
+
+def test_degrade_pire_au_milieu_entre_deux_arrets():
+    # Bleu #0080FF et rouge #FF0000 passent à 4,5:1 sous du noir ; leur mélange #804080 tombe à ~3:1.
+    assert contraste("#000000", "#0080FF") > 4.5 and contraste("#000000", "#FF0000") > 4.5
+    m = mesure(chaine=[{"couleur": [0, 0, 0, 0], "degrade": [rgba("#0080FF"), rgba("#FF0000")], "image": False}])
+    c = rendu.analyser([m], "clair", J)["constats"]
+    assert [x["type"] for x in c] == ["contraste"] and c[0]["ratio"] < 3.1
+
+
+def test_opacite_d_un_ancetre_fond_aussi_son_fond():
+    # Fond noir à opacité 0,5 sur page blanche, texte blanc : fond peint #808080, texte blanc, ~3,9:1.
+    chaine = [{"couleur": [0, 0, 0, 0], "degrade": None, "image": False, "opacite": 1.0},
+              {"couleur": [0, 0, 0, 1], "degrade": None, "image": False, "opacite": 0.5}]
+    c = rendu.analyser([mesure(couleur=[255, 255, 255, 1], chaine=chaine)], "clair", J)["constats"]
+    page = J["clair"]["fond"]  # le groupe fondu laisse voir la page derrière lui, texte compris
+    attendu = ("contraste", rendu.composer([255, 255, 255, 0.5], page), rendu.composer([0, 0, 0, 0.5], page))
+    assert [(x["type"], x["avant"], x["fond"]) for x in c] == [attendu]
 
 
 def test_seuils_grand_texte():
@@ -68,8 +86,9 @@ def test_texte_translucide_utilise_le_ratio_compose():
     assert (c["classe"], c["type"], c["avant"], c["fond"]) == ("échec", "contraste", "#B2B2B2", "#FFFFFF")
     assert c["ratio"] == round(contraste("#B2B2B2", "#FFFFFF"), 2)
     assert rendu.analyser([mesure(couleur=[0, 0, 0, 1])], "clair", J)["constats"] == []
-    opaque = mesure(couleur=[0, 0, 0, 1], opacite=0.3)  # l'opacité des ancêtres compte aussi
-    assert rendu.analyser([opaque], "clair", J)["constats"][0]["avant"] == "#B2B2B2"
+    opaque = mesure(couleur=[0, 0, 0, 1], chaine=[{"couleur": [255, 255, 255, 1], "degrade": None, "image": False, "opacite": 0.3}])
+    c = rendu.analyser([opaque], "clair", J)["constats"][0]  # élément fondu à 30 % : texte et fond laissent voir la page
+    assert (c["avant"], c["fond"]) == (rendu.composer([0, 0, 0, 0.3], J["clair"]["fond"]), rendu.composer([255, 255, 255, 0.3], J["clair"]["fond"]))
 
 
 def test_grand_texte_passe_a_3_pour_1():
@@ -111,6 +130,17 @@ def test_focus_anneau_visible_ou_non():
     ombre = mesure(tag="button", etat="focus", interactif=True, est_texte=False, chaine_parent=parent,
                    anneau=anneau(outline_style="none", ombre=rgba(J["clair"]["focus"])))
     assert rendu.analyser([ombre], "clair", J)["constats"] == []
+    deja = mesure(tag="button", etat="focus", interactif=True, est_texte=False, chaine_parent=parent, ombre_changee=False,
+                  anneau=anneau(outline_style="none", ombre=rgba(J["clair"]["focus"])))
+    assert rendu.analyser([deja], "clair", J)["constats"][0]["message"] == "focus  aucun anneau de focus visible"
+    auto = mesure(tag="button", etat="focus", interactif=True, est_texte=False, chaine_parent=parent,
+                  anneau=anneau(outline_style="auto", outline_couleur=rgba("#101010")))
+    assert rendu.analyser([auto], "clair", J)["constats"] == []  # anneau par défaut du navigateur, en deux tons
+
+
+def test_focus_ne_juge_pas_les_descendants():
+    span = mesure(tag="span", etat="focus", interactif=False, anneau=anneau(outline_style="none"))
+    assert rendu.analyser([span], "clair", J)["constats"] == []
 
 
 # --- Intention ---------------------------------------------------------------
@@ -187,7 +217,9 @@ def test_selecteur_et_texte_court():
 
 # --- Cible, dépendance --------------------------------------------------------
 
-@pytest.mark.parametrize("url", ["https://example.org/", "http://exemple.fr:8000/x", "http://localhost.evil.com/", "ftp://localhost/"])
+@pytest.mark.parametrize("url", ["https://example.org/", "http://exemple.fr:8000/x", "http://localhost.evil.com/", "ftp://localhost/",
+                                 "http://evil.com\\@localhost/", "http://user@localhost/", "file://hote/partage/x.html",
+                                 "http://evil.com\\.localhost/", "http://local host/"])
 def test_urls_distantes_refusees(url):
     with pytest.raises(ValueError):
         rendu.resoudre_cible(url)
@@ -301,6 +333,40 @@ def test_navigateur_desactive_info(navigateur, tmp_path):
 def test_navigateur_focus_invisible(navigateur, tmp_path):
     c = auditer_page(tmp_path, "<button>Valider</button>", "button{background:var(--surface);color:var(--texte)} button:focus-visible{outline:none}")
     assert ("échec", "focus", "focus") in types(c)
+
+
+def test_navigateur_bouton_avec_span_et_opacite(navigateur, tmp_path):
+    css = "button{background:#fff;color:#000;border:0} button:focus-visible{outline:3px solid #000}"
+    assert auditer_page(tmp_path, "<button><span>Valider</span></button>", css) == []
+    corps = '<div style="background:#000;opacity:.5;padding:8px"><p style="color:#fff;margin:0">Fondu</p></div>'
+    c = auditer_page(tmp_path, corps, "body{background:#fff}")
+    assert [(x["type"], x["fond"]) for x in c] == [("contraste", "#808080")]
+
+
+def test_navigateur_redirection_distante_et_serveur_ferme(navigateur, capsys):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Redirige(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            self.send_response(302)
+            self.send_header("Location", "http://example.invalid/x")
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    serveur = ThreadingHTTPServer(("127.0.0.1", 0), Redirige)
+    threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{serveur.server_port}/"
+    try:
+        with pytest.raises(ValueError, match="page inaccessible.*BLOCKED_BY_CLIENT"):  # bloquée avant la requête distante
+            rendu.auditer_rendu(url, ("clair",))
+    finally:
+        serveur.shutdown()
+        serveur.server_close()
+    assert audit.main(["--rendu", url]) == 2  # serveur fermé : message et code 2, pas de trace
+    assert "page inaccessible" in capsys.readouterr().err
 
 
 def test_navigateur_theme_pose_par_data_theme(navigateur, tmp_path):

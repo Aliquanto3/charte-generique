@@ -17,7 +17,7 @@ Code de sortie 0, ou 1 avec `--strict` s'il reste du `hors-charte` ou du `v1`.
 
 Mode `--rendu CIBLE` (répétable ; le dépôt devient facultatif) : ouvre une page HTML locale ou une URL localhost dans un
 navigateur sans fenêtre (Playwright, groupe `navigateur`), en thème sombre et clair (`--theme` n'en garde qu'un), et mesure
-les contrastes réels (fonds composés, transparences, dégradés au pire arrêt ; image de fond : `revoir`) au repos, au survol,
+les contrastes réels (fonds composés, transparences, opacité, dégradés échantillonnés ; image : `revoir`) au repos, au survol,
 au focus (avec l'anneau, 3:1) et désactivé (information seulement), plus le jeton par intention (action destructive = `erreur`).
 Voir `rendu.py`. `--json` ajoute la clé `rendu` ; `--strict` échoue aussi sur un échec `contraste`, `focus` ou `intention`.
 Sans Playwright ou sans navigateur : message et code de sortie 2. URL distante refusée (code 2).

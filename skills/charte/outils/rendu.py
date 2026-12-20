@@ -3,8 +3,8 @@
 Appelé par `audit.py --rendu CIBLE`. Le script JavaScript embarqué ne renvoie que des couleurs RGBA calculées par le
 navigateur ; les ratios de contraste et les écarts ΔE00 se calculent ici, avec `couleurs.py`.
 
-Mesuré, pour chaque thème (`sombre`, `clair`) : le texte (opacité comprise) contre le fond composé des ancêtres
-(fonds semi-transparents, dégradés au pire arrêt ; image de fond : `revoir`), au repos, au survol, au focus clavier
+Mesuré, pour chaque thème (`sombre`, `clair`) : le texte contre le fond composé des ancêtres (fonds semi-transparents,
+opacité des groupes, dégradés échantillonnés ; image de fond : `revoir`), au repos, au survol, au focus clavier
 (avec la visibilité de l'anneau de focus, 3:1) et désactivé (information seulement, jamais un échec). Contrôle « jeton
 par intention » : une action destructive porte la couleur `erreur` du thème.
 
@@ -17,11 +17,11 @@ import math
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `-I` ne met pas le dossier du script dans sys.path
 
-from couleurs import contraste, de00, luminance  # noqa: E402
+from couleurs import contraste, de00  # noqa: E402
 from jetons import THEMES, charger  # noqa: E402
 
 SEUIL_TEXTE = 4.5
@@ -30,6 +30,7 @@ SEUIL_FOCUS = 3.0
 SEUIL_INTENTION = 3.0  # ΔE00 sous lequel deux couleurs sont « la même »
 HOTES_LOCAUX = {"localhost", "127.0.0.1", "::1"}
 MAX_CANDIDATS = 32
+PAS_DEGRADE = 8  # échantillons entre deux arrêts : le contraste n'est pas monotone le long d'un dégradé
 DESTRUCTIF = re.compile(r"supprim|effac|retirer|d[ée]truire|delete|remove|danger|destructi", re.IGNORECASE)
 
 MSG_PLAYWRIGHT = ("Le mode --rendu demande Playwright : lance l'audit avec "
@@ -44,18 +45,33 @@ class RenduIndisponible(Exception):
 
 # --- Cible ------------------------------------------------------------------
 
+def url_locale(url: str) -> bool:
+    """URL sans accès au réseau : `file:` sans hôte, `http(s)` vers localhost, `data:`, `about:`, `blob:`.
+
+    Refuse `\\` (Chromium le lit comme `/` : `http://evil.com\\@localhost/` va chez evil.com), les identifiants
+    (`user@`), les blancs et caractères de contrôle, et `file://hote/…` (partage réseau UNC).
+    """
+    schema = url.split(":", 1)[0].lower()
+    if schema in ("data", "about", "blob"):
+        return True
+    if "\\" in url or re.search(r"[\x00-\x20\x7f]", url):
+        return False
+    u = urlparse(url)
+    if u.scheme.lower() == "file":
+        return u.netloc.lower() in ("", "localhost")
+    if u.scheme.lower() in ("http", "https"):
+        return "@" not in u.netloc and (u.hostname or "").lower() in HOTES_LOCAUX
+    return False
+
+
 def resoudre_cible(cible: str) -> str:
     """Fichier local → URL `file:`, URL locale gardée ; toute URL distante est refusée (ValueError)."""
     m = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]+)://", cible)
     if m and len(m.group(1)) > 1:
-        schema = m.group(1).lower()
-        if schema in ("http", "https"):
-            hote = (urlparse(cible).hostname or "").lower()
-            if hote not in HOTES_LOCAUX:
-                raise ValueError(f"URL distante refusée : {cible} (seuls localhost, 127.0.0.1 et [::1] sont admis)")
-            return cible
-        if schema != "file":
+        if m.group(1).lower() not in ("http", "https", "file"):
             raise ValueError(f"cible non prise en charge : {cible}")
+        if not url_locale(cible):
+            raise ValueError(f"URL distante refusée : {cible} (seuls un fichier local, localhost, 127.0.0.1 et [::1] sont admis)")
         return cible
     chemin = Path(cible)
     if not chemin.is_file():
@@ -79,37 +95,70 @@ def composer(avant, arriere: str, opacite: float = 1.0) -> str:
     return _hex([a * x + (1 - a) * y for x, y in zip(avant[:3], _rvb(arriere), strict=True)])
 
 
-def _reduire(candidats: list[str]) -> list[str]:
-    uniques = list(dict.fromkeys(candidats))
+# Couleurs prémultipliées (r·a, g·a, b·a, a) : la composition « par-dessus » et l'opacité d'un groupe y sont linéaires.
+_VIDE = (0.0, 0.0, 0.0, 0.0)
+
+
+def _pre(c) -> tuple:
+    a = max(0.0, min(1.0, c[3] if len(c) > 3 else 1.0))
+    return (c[0] * a, c[1] * a, c[2] * a, a)
+
+
+def _sur(avant: tuple, arriere: tuple) -> tuple:
+    return tuple(x + y * (1 - avant[3]) for x, y in zip(avant, arriere, strict=True))
+
+
+def _degrade(arrets: list) -> list[tuple]:
+    """Arrêts d'un dégradé → couleurs à tester : les arrêts et `PAS_DEGRADE - 1` mélanges entre deux arrêts voisins."""
+    pre = [_pre(a) for a in arrets]
+    sortie = []
+    for a, b in zip(pre, pre[1:], strict=False):
+        sortie += [tuple(x + (y - x) * k / PAS_DEGRADE for x, y in zip(a, b, strict=True)) for k in range(PAS_DEGRADE)]
+    return sortie + pre[-1:]
+
+
+def _couches(couche: dict) -> list[tuple]:
+    """Fonds possibles peints par un élément (couleur de fond, puis dégradé par-dessus), en prémultiplié."""
+    fond = _pre(couche.get("couleur") or _VIDE)
+    return [_sur(d, fond) for d in _degrade(couche["degrade"])] if couche.get("degrade") else [fond]
+
+
+def _reduire(paires: list[tuple], base: tuple) -> list[tuple]:
+    uniques = list(dict.fromkeys(tuple(round(x, 3) for x in p) for p in paires))
+    uniques = [(p[:4], p[4:]) for p in uniques]
     if len(uniques) <= MAX_CANDIDATS:
         return uniques
-    tri = sorted(uniques, key=luminance)  # le pire cas est aux extrêmes de luminance
-    moitie = MAX_CANDIDATS // 2
-    return tri[:moitie] + tri[-moitie:]
+    return sorted(uniques, key=lambda p: contraste(_hex(_sur(p[0], base)), _hex(_sur(p[1], base))))[:MAX_CANDIDATS]
+
+
+def paires(couleur, chaine: list[dict], base: str) -> tuple[list[tuple[str, str]], bool]:
+    """Couples (couleur peinte, fond peint) possibles pour `couleur` posée sur l'élément, et présence d'une image de fond.
+
+    `chaine` va de l'élément vers `html` : couleur de fond, arrêts du dégradé, image, `opacite` propre de l'élément.
+    L'opacité d'un élément s'applique à tout son groupe (fond et contenu, texte compris), comme dans le navigateur.
+    """
+    fond_page = _pre(_rvb(base))
+    etats, image = [(_pre(couleur), _VIDE)], False
+    for couche in chaine:
+        o = max(0.0, min(1.0, couche.get("opacite", 1.0)))
+        etats = [(_sur(x, f), _sur(y, f)) for x, y in etats for f in _couches(couche)]
+        if o < 1:
+            etats = [(tuple(v * o for v in x), tuple(v * o for v in y)) for x, y in etats]
+        etats = _reduire([x + y for x, y in etats], fond_page)
+        image = image or bool(couche.get("image"))
+    sortie = list(dict.fromkeys((_hex(_sur(x, fond_page)), _hex(_sur(y, fond_page))) for x, y in etats))
+    return sortie, image
 
 
 def fonds_possibles(chaine: list[dict], base: str) -> tuple[list[str], bool]:
-    """Fonds opaques possibles derrière un élément : (`#RRGGBB` à tester, présence d'une image de fond).
-
-    `chaine` va de l'élément vers `html` (couleur, arrêts du dégradé, image) ; on compose de l'ancêtre vers l'élément.
-    Un dégradé multiplie les candidats (un par arrêt) : le pire arrêt est retenu par le calcul du contraste.
-    """
-    candidats, image = [base], False
-    for couche in reversed(chaine):
-        c = couche.get("couleur")
-        if c and c[3] > 0:
-            candidats = [composer(c, x) for x in candidats]
-        if couche.get("degrade"):
-            candidats = [composer(s, x) for x in candidats for s in couche["degrade"]]
-        image = image or bool(couche.get("image"))
-        candidats = _reduire(candidats)
-    return candidats, image
+    """Fonds opaques possibles derrière un élément : (`#RRGGBB` à tester, présence d'une image de fond)."""
+    couples, image = paires(_VIDE, chaine, base)
+    return list(dict.fromkeys(f for _, f in couples)), image
 
 
-def pire_contraste(couleur, fonds: list[str], opacite: float = 1.0) -> tuple[float, str, str]:
-    """(ratio, couleur effective, fond) du pire fond possible pour une couleur éventuellement translucide."""
-    pires = [(contraste(e, f), e, f) for f in fonds for e in [composer(couleur, f, opacite)]]
-    return min(pires, key=lambda t: t[0])
+def pire_contraste(couleur, chaine: list[dict], base: str) -> tuple[float, str, str]:
+    """(ratio, couleur peinte, fond peint) du pire cas pour `couleur` posée sur l'élément décrit par `chaine`."""
+    return min(((contraste(e, f), e, f) for e, f in paires(couleur, chaine, base)[0]), key=lambda t: t[0])
 
 
 def seuil_texte(taille: float, graisse: float) -> float:
@@ -148,12 +197,12 @@ def _nom_jeton(jetons: dict, theme: str, h: str) -> str:
 
 
 def _contraste_texte(m: dict, theme: str, jetons: dict, vus: set) -> list[dict]:
-    fonds, image = fonds_possibles(m["chaine"], jetons[theme]["fond"])
+    _, image = paires(m["couleur"], m["chaine"], jetons[theme]["fond"])
     sortie = []
     if image and (selecteur(m), m.get("texte")) not in vus:
         sortie.append(_constat(theme, "revoir", "image", m, "image de fond : contraste non mesurable"))
     vus.add((selecteur(m), m.get("texte")))
-    ratio, avant, fond = pire_contraste(m["couleur"], fonds, m.get("opacite", 1.0))
+    ratio, avant, fond = pire_contraste(m["couleur"], m["chaine"], jetons[theme]["fond"])
     seuil = seuil_texte(m["taille"], m["graisse"])
     detail = f"{m['etat']}  {_nombre(ratio)}:1" + (f" < {_nombre(seuil)}" if ratio < seuil else "")
     if m.get("desactive"):
@@ -169,17 +218,23 @@ def _focus(m: dict, theme: str, jetons: dict) -> list[dict]:
     a = m.get("anneau")
     if a is None or m.get("desactive"):
         return []
+    if a.get("outline_style") == "auto" and a.get("outline_largeur", 0) > 0:
+        return []  # anneau par défaut du navigateur : Chromium le trace en deux tons (sombre et clair), visible sur tout fond
+    exterieur = True
     if a.get("outline_style") not in (None, "none") and a.get("outline_largeur", 0) > 0:
-        anneau = a["outline_couleur"]
-    elif a.get("ombre"):
+        anneau, exterieur = a["outline_couleur"], a.get("decalage", 0) >= 0
+    elif a.get("ombre") and m.get("ombre_changee", True):  # une ombre déjà là au repos n'indique pas le focus
         anneau = a["ombre"]
     elif m.get("bordure_changee") and m.get("bordure"):
-        anneau = m["bordure"]
+        anneau, exterieur = m["bordure"], False
     else:
         return [_constat(theme, "échec", "focus", m, "focus  aucun anneau de focus visible")]
-    chaine = m["chaine"] if a.get("decalage", 0) < 0 else m.get("chaine_parent", m["chaine"])
-    fonds, _ = fonds_possibles(chaine, jetons[theme]["fond"])
-    ratio, avant, fond = pire_contraste(anneau, fonds)
+    if exterieur:  # tracé hors de la boîte : sur le fond du parent, dans le groupe d'opacité de l'élément
+        propre = m["chaine"][0].get("opacite", 1.0) if m["chaine"] else 1.0
+        chaine = [{"couleur": [0, 0, 0, 0], "degrade": None, "image": False, "opacite": propre}, *m.get("chaine_parent", [])]
+    else:
+        chaine = m["chaine"]
+    ratio, avant, fond = pire_contraste(anneau, chaine, jetons[theme]["fond"])
     if ratio < SEUIL_FOCUS:
         return [_constat(theme, "échec", "focus", m, f"focus  anneau {_nombre(ratio)}:1 < {_nombre(SEUIL_FOCUS)}  ({avant} sur {fond})",
                          ratio=round(ratio, 2), seuil=SEUIL_FOCUS, avant=avant, fond=fond)]
@@ -213,7 +268,7 @@ def analyser(mesures: list[dict], theme: str, jetons: dict | None = None) -> dic
             repos.add((selecteur(m), m.get("texte"), m.get("tag")))
         if m.get("est_texte") and m.get("couleur"):
             constats += _contraste_texte(m, theme, jetons, vus if m["etat"] == "repos" else set())
-        if m["etat"] == "focus":
+        if m["etat"] == "focus" and m.get("interactif"):  # l'anneau se juge sur l'élément focalisable, pas ses descendants
             constats += _focus(m, theme, jetons)
         if m["etat"] == "repos" and m.get("interactif"):
             constats += _intention(m, theme, jetons)
@@ -235,7 +290,7 @@ INTERACTIF = 'a[href], button, input:not([type="hidden"]), select, textarea, sum
 JS = r"""
 (() => {
 const INTERACTIF = %INTERACTIF%;
-const STOP = /rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]{3,8}\b/gi;
+const STOP = /(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/gi;
 const cv = document.createElement('canvas'); cv.width = cv.height = 1;
 const cx = cv.getContext('2d', {willReadFrequently: true});
 function rgba(css) {
@@ -272,11 +327,15 @@ function chaine(el) {
     const bi = s.backgroundImage;
     let degrade = null, image = false;
     if (bi && bi !== 'none') {
-      if (/gradient\(/.test(bi)) degrade = (bi.match(STOP) || []).map(rgba);
+      if (/gradient\(/.test(bi)) {
+        degrade = (bi.match(STOP) || []).map(rgba).filter(Boolean);
+        if (!degrade.length) { degrade = null; image = true; }  // arrêts illisibles : non mesurable, à revoir
+      }
       if (/url\(/.test(bi)) image = true;
     }
-    out.push({couleur: c, degrade: degrade, image: image});
-    if (degrade && degrade.length && !image && degrade.every(x => x[3] >= 0.999)) break;
+    out.push({couleur: c, degrade: degrade, image: image, opacite: parseFloat(s.opacity)});
+    if (opaciteCumulee(e) < 0.999) continue;  // groupe fondu : on voit à travers, on remonte encore
+    if (degrade && !image && degrade.every(x => x[3] >= 0.999)) break;
     if (!degrade && !image && c[3] >= 0.999) break;
   }
   return out;
@@ -307,7 +366,7 @@ function mesurer(el, etat, interactif) {
   };
   const ombre = s.boxShadow && s.boxShadow !== 'none' ? (s.boxShadow.match(STOP) || [])[0] : null;
   m.anneau = {outline_style: s.outlineStyle, outline_largeur: parseFloat(s.outlineWidth) || 0, outline_couleur: rgba(s.outlineColor),
-              ombre: ombre ? rgba(ombre) : null, decalage: parseFloat(s.outlineOffset) || 0};
+              ombre: ombre && !/\binset\b/.test(s.boxShadow) ? rgba(ombre) : null, decalage: parseFloat(s.outlineOffset) || 0};
   return m;
 }
 let compteur = 0;
@@ -361,12 +420,42 @@ def _lancer(p):
     raise RenduIndisponible(MSG_NAVIGATEUR)
 
 
+def _garder_local(route) -> None:
+    """Pas de navigation hors de la machine, redirections comprises (le navigateur les suit sans repasser ici)."""
+    req = route.request
+    if not req.is_navigation_request():
+        route.continue_()
+        return
+    if not url_locale(req.url):
+        route.abort("blockedbyclient")
+        return
+    if not req.url.lower().startswith("http"):
+        route.continue_()
+        return
+    try:
+        reponse = route.fetch(max_redirects=0, timeout=10_000)
+    except Exception:  # noqa: BLE001 - serveur fermé ou muet : la navigation échoue, `goto` le signale
+        route.abort("failed")
+        return
+    suite = reponse.headers.get("location")
+    if 300 <= reponse.status < 400 and suite and not url_locale(urljoin(req.url, suite)):
+        route.abort("blockedbyclient")
+        return
+    route.fulfill(response=reponse)
+
+
 def _mesurer_theme(navigateur, url: str, theme: str) -> list[dict]:
     contexte = navigateur.new_context(color_scheme="dark" if theme == "sombre" else "light", viewport={"width": 1200, "height": 900},
                                       reduced_motion="reduce")
     try:
         page = contexte.new_page()
-        page.goto(url, wait_until="load")
+        page.route("**/*", _garder_local)
+        try:
+            page.goto(url, wait_until="load")
+        except Exception as e:  # noqa: BLE001 - serveur fermé, page introuvable, redirection refusée : code 2
+            raise ValueError(f"page inaccessible : {url} ({str(e).splitlines()[0]})") from e
+        if not url_locale(page.url):
+            raise ValueError(f"redirection vers une URL distante refusée : {page.url}")
         page.evaluate("document.fonts.ready.then(() => true)")
         page.evaluate(f"document.documentElement.dataset.theme = {theme!r}")
         page.evaluate(JS)
@@ -394,6 +483,7 @@ def _mesurer_theme(navigateur, url: str, theme: str) -> list[dict]:
                 for m in page.evaluate("([i, e]) => window.__a.sous_arbre(i, e)", [ia, "focus"]):
                     if m["interactif"]:
                         m["bordure_changee"] = m["bordure"] != repos[0]["bordure"]
+                        m["ombre_changee"] = m["anneau"]["ombre"] != repos[0]["anneau"]["ombre"]
                     mesures.append(m)
             except Exception:  # noqa: BLE001
                 pass
