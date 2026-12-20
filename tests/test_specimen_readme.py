@@ -12,7 +12,8 @@ sys.path.insert(0, str(RACINE / "skills" / "charte" / "outils"))
 import jetons  # noqa: E402
 
 DOSSIER = RACINE / "specimens" / "readme"
-SVGS = ["banniere-sombre.svg", "banniere-clair.svg", "apercu-social.svg"]
+SVGS = ["banniere-sombre.svg", "banniere-clair.svg", "apercu-social.svg",
+        "banniere-charte-sombre.svg", "banniere-charte-clair.svg"]
 
 
 def _couleurs_jetons() -> set[str]:
@@ -41,7 +42,7 @@ def test_aucune_couleur_hors_jetons(nom):
     assert trouvees <= _couleurs_jetons(), trouvees - _couleurs_jetons()
 
 
-@pytest.mark.parametrize("nom", SVGS[:2])
+@pytest.mark.parametrize("nom", [n for n in SVGS if n.startswith("banniere")])
 def test_bannieres_poids_et_police(nom):
     chemin = DOSSIER / nom
     assert chemin.stat().st_size <= 60 * 1024

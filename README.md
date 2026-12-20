@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="specimens/readme/banniere-sombre.svg">
-  <source media="(prefers-color-scheme: light)" srcset="specimens/readme/banniere-clair.svg">
-  <img alt="charte-generique : une charte lisible, d'abord sombre" src="specimens/readme/banniere-clair.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="specimens/readme/banniere-charte-sombre.svg">
+  <source media="(prefers-color-scheme: light)" srcset="specimens/readme/banniere-charte-clair.svg">
+  <img alt="Charte générique : sombre d'abord, jetons DTCG, thèmes web, Python et Office" src="specimens/readme/banniere-charte-clair.svg">
 </picture>
 
 # charte-generique
