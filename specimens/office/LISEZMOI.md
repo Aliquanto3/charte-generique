@@ -12,11 +12,20 @@ uv run --no-project python -I specimens/office/polices_pdf.py    # preuve seule,
 
 `rendre.py` refuse de rendre si une police de la charte est installée sur le poste (sinon la preuve ne vaudrait rien). Word est lancé en instance propre ; PowerPoint n'est fermé que s'il n'était pas déjà ouvert.
 
+## Modèles `.potx` et `.dotx`
+
+```
+uv run --group specimens python specimens/office/modeles.py   # écrit skills/charte/modeles/charte.potx et charte.dotx
+```
+
+Mêmes briques que le spécimen (thème `dist/theme-office.xml`, logotype, styles du rapport, `incorporer.py`), importées de `construire.py`. Reproductible : `docProps` fixés et horodatage des entrées du zip fixé (deux exécutions donnent les mêmes octets). Le `.potx` n'a aucune diapositive : un masque (titre à 28 pt en `+mj-lt`, texte en `+mn-lt`, filet or sous le titre) et sept dispositions ; la couverture et la fin sont sur `encre-pleine` avec pictogramme et filet sombres. Le `.dotx` reprend marges, interligne et styles du rapport, plus Citation, Légende, Code (JetBrains Mono) et le style de tableau « Tableau de la charte » ; les styles intégrés gardent leur nom anglais dans le fichier (Word les affiche localisés). Tests : `tests/test_office_modeles.py` (zip et XML, en CI) et `tests/test_specimen_office.py` (reconstruction). Ouverture réelle contrôlée par COM le 2026-12-20 (PowerPoint et Word : document créé sur chaque modèle, sans demande de réparation) ; vignette de la disposition Titre : `rendus/modele-potx.png`.
+
 ## Fichiers
 
 - `construire.py` : python-pptx et python-docx ; couleurs lues par `jetons.charger()`, séries du graphique en couleurs de thème `accent1` à `accent6`.
 - `incorporer.py` : incorporation des polices (bibliothèque standard), appelée par `construire.py`.
 - `polices_pdf.py` : vérifie que les polices ne sont pas installées et lit les polices des PDF.
+- `modeles.py` : modèles `charte.potx` et `charte.dotx` (voir plus haut).
 - `rendre.py` : PDF et PNG par COM.
 - `sortie/` (commité comme livrable témoin) : `deck.pptx` (6 diapositives 16:9), `rapport.docx` (3 pages), `graphique.png` (matplotlib, `charte-document.mplstyle`, étiquettes directes).
 - `rendus/` : `deck.pdf`, `deck-1.png` à `deck-6.png` (1280 px, export PNG de PowerPoint), `rapport.pdf`, `rapport-1.png` (1600 px).

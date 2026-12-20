@@ -79,6 +79,49 @@ def remplacer_theme(chemin: Path, partie: str) -> None:
 
 # ---------------------------------------------------------------- deck
 
+def aplat_formes(formes, forme, x, y, w, h, couleur):
+    """Aplat sans trait, ajouté à `formes` (diapositive ; la disposition passe par une diapositive d'appoint)."""
+    s = formes.add_shape(forme, x, y, w, h)
+    s.fill.solid()
+    s.fill.fore_color.rgb = rgb(couleur)
+    s.line.fill.background()
+    return s
+
+
+def texte_formes(formes, x, y, w, h, contenu, taille, couleur, police=TEXTE, gras=False, align=None, ancre=None):
+    from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+    from pptx.util import Pt
+
+    tb = formes.add_textbox(x, y, w, h)
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.TOP if ancre is None else ancre
+    for i, ligne in enumerate(contenu if isinstance(contenu, list) else [contenu]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = PP_ALIGN.LEFT if align is None else align
+        r = p.add_run()
+        r.text = ligne
+        r.font.size, r.font.name, r.font.bold = Pt(taille), police, gras
+        r.font.color.rgb = rgb(couleur)
+    return tb
+
+
+def logotype_formes(formes, x, y, cote, couleur_nom, theme):
+    """Pictogramme (tuile, trois barres, point d'accent) aux couleurs du thème, puis nom en Sora."""
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.enum.text import MSO_ANCHOR
+    from pptx.util import Emu, Inches
+
+    u = cote / 32
+    p = picto(theme)
+    aplat_formes(formes, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, cote, cote, p["tuile"]).adjustments[0] = 8 / 32
+    for x1, x2, yy in ((9, 23, 10), (9, 18, 16), (9, 23, 22)):
+        b = aplat_formes(formes, MSO_SHAPE.ROUNDED_RECTANGLE, x + int(u * x1), y + int(u * (yy - 1.5)), int(u * (x2 - x1)), int(u * 3), p["barres"])
+        b.adjustments[0] = 0.5
+    aplat_formes(formes, MSO_SHAPE.OVAL, x + int(u * 20.5), y + int(u * 13.5), int(u * 5), int(u * 5), p["point"])
+    texte_formes(formes, x + cote + Emu(76200), y, Inches(5), cote, NOM, 24, couleur_nom, TITRES, ancre=MSO_ANCHOR.MIDDLE)
+
+
 def deck(chemin: Path, fntdata: str = "eot") -> None:
     from pptx import Presentation
     from pptx.chart.data import CategoryChartData
@@ -86,7 +129,7 @@ def deck(chemin: Path, fntdata: str = "eot") -> None:
     from pptx.enum.dml import MSO_THEME_COLOR
     from pptx.enum.shapes import MSO_SHAPE
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-    from pptx.util import Emu, Inches, Pt
+    from pptx.util import Inches, Pt
 
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -97,19 +140,8 @@ def deck(chemin: Path, fntdata: str = "eot") -> None:
         slide.background.fill.solid()
         slide.background.fill.fore_color.rgb = rgb(couleur)
 
-    def texte(slide, x, y, w, h, contenu, taille, couleur, police=TEXTE, gras=False, align=PP_ALIGN.LEFT, ancre=MSO_ANCHOR.TOP):
-        tb = slide.shapes.add_textbox(x, y, w, h)
-        tf = tb.text_frame
-        tf.word_wrap = True
-        tf.vertical_anchor = ancre
-        for i, ligne in enumerate(contenu if isinstance(contenu, list) else [contenu]):
-            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-            p.alignment = align
-            r = p.add_run()
-            r.text = ligne
-            r.font.size, r.font.name, r.font.bold = Pt(taille), police, gras
-            r.font.color.rgb = rgb(couleur)
-        return tb
+    def texte(slide, *a, **k):
+        return texte_formes(slide.shapes, *a, **k)
 
     def titre(slide, contenu, couleur=C["texte"]):
         t = slide.shapes.title
@@ -122,23 +154,11 @@ def deck(chemin: Path, fntdata: str = "eot") -> None:
         f.size, f.name, f.bold = Pt(max(pt(J["taille"]["titre-2"]), TITRE_DIAPO_PT)), TITRES, False
         f.color.rgb = rgb(couleur)
 
-    def aplat(slide, forme, x, y, w, h, couleur):
-        s = slide.shapes.add_shape(forme, x, y, w, h)
-        s.fill.solid()
-        s.fill.fore_color.rgb = rgb(couleur)
-        s.line.fill.background()
-        return s
+    def aplat(slide, *a):
+        return aplat_formes(slide.shapes, *a)
 
-    def logotype(slide, x, y, cote, couleur_nom, theme):
-        """Pictogramme (tuile, trois barres, point d'accent) aux couleurs du thème, puis nom en Sora."""
-        u = cote / 32
-        p = picto(theme)
-        aplat(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, cote, cote, p["tuile"]).adjustments[0] = 8 / 32
-        for x1, x2, yy in ((9, 23, 10), (9, 18, 16), (9, 23, 22)):
-            b = aplat(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x + int(u * x1), y + int(u * (yy - 1.5)), int(u * (x2 - x1)), int(u * 3), p["barres"])
-            b.adjustments[0] = 0.5
-        aplat(slide, MSO_SHAPE.OVAL, x + int(u * 20.5), y + int(u * 13.5), int(u * 5), int(u * 5), p["point"])
-        texte(slide, x + cote + Emu(76200), y, Inches(5), cote, NOM, 24, couleur_nom, TITRES, ancre=MSO_ANCHOR.MIDDLE)
+    def logotype(slide, *a):
+        return logotype_formes(slide.shapes, *a)
 
     vide, titre_seul = prs.slide_layouts[6], prs.slide_layouts[5]
 
@@ -266,57 +286,100 @@ def graphique_png(chemin: Path) -> None:
         plt.close(fig)
 
 
-def rapport(chemin: Path, png: Path) -> None:
-    from docx import Document
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
+def rvb(h):
+    from docx.shared import RGBColor
+
+    return RGBColor.from_string(h.lstrip("#"))
+
+
+def fonte(style, police, taille, couleur):
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
-    from docx.shared import Cm, Pt, RGBColor
+    from docx.shared import Pt
 
-    def rvb(h):
-        return RGBColor.from_string(h.lstrip("#"))
+    style.font.name, style.font.size = police, Pt(taille)
+    style.font.color.rgb = rvb(couleur)
+    rpr = style.element.get_or_add_rPr()
+    rf = rpr.find(qn("w:rFonts"))
+    if rf is None:
+        rf = OxmlElement("w:rFonts")
+        rpr.insert(0, rf)
+    for a in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+        rf.attrib.pop(qn(a), None)
+    for a in ("w:ascii", "w:hAnsi", "w:cs"):
+        rf.set(qn(a), police)
 
-    def fonte(style, police, taille, couleur):
-        style.font.name, style.font.size = police, Pt(taille)
-        style.font.color.rgb = rvb(couleur)
-        rpr = style.element.get_or_add_rPr()
-        rf = rpr.find(qn("w:rFonts"))
-        if rf is None:
-            rf = OxmlElement("w:rFonts")
-            rpr.insert(0, rf)
-        for a in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
-            rf.attrib.pop(qn(a), None)
-        for a in ("w:ascii", "w:hAnsi", "w:cs"):
-            rf.set(qn(a), police)
 
-    def ombrer(cell, fond_hex):
-        shd = OxmlElement("w:shd")
-        shd.set(qn("w:val"), "clear")
-        shd.set(qn("w:color"), "auto")
-        shd.set(qn("w:fill"), fond_hex.lstrip("#"))
-        tcpr = cell._tc.get_or_add_tcPr()
-        bords = tcpr.find(qn("w:tcBorders"))
-        if bords is not None:  # ordre du schéma CT_TcPr : tcW, …, tcBorders, shd, …
-            bords.addnext(shd)
-        else:
-            tcpr.append(shd)
+def ombrer(cell, fond_hex):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
 
-    def bordure(cell, cotes):
-        b = OxmlElement("w:tcBorders")
-        for cote, (couleur, taille) in cotes.items():
-            e = OxmlElement(f"w:{cote}")
-            e.set(qn("w:val"), "single")
-            e.set(qn("w:sz"), str(taille))
-            e.set(qn("w:color"), couleur.lstrip("#"))
-            b.append(e)
-        tcpr = cell._tc.get_or_add_tcPr()
-        shd = tcpr.find(qn("w:shd"))
-        if shd is not None:
-            shd.addprevious(b)
-        else:
-            tcpr.append(b)
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fond_hex.lstrip("#"))
+    tcpr = cell._tc.get_or_add_tcPr()
+    bords = tcpr.find(qn("w:tcBorders"))
+    if bords is not None:  # ordre du schéma CT_TcPr : tcW, …, tcBorders, shd, …
+        bords.addnext(shd)
+    else:
+        tcpr.append(shd)
 
-    d = Document()
+
+def bordure(cell, cotes):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    b = OxmlElement("w:tcBorders")
+    for cote, (couleur, taille) in cotes.items():
+        e = OxmlElement(f"w:{cote}")
+        e.set(qn("w:val"), "single")
+        e.set(qn("w:sz"), str(taille))
+        e.set(qn("w:color"), couleur.lstrip("#"))
+        b.append(e)
+    tcpr = cell._tc.get_or_add_tcPr()
+    shd = tcpr.find(qn("w:shd"))
+    if shd is not None:
+        shd.addprevious(b)
+    else:
+        tcpr.append(b)
+
+
+def inserer_ppr(ppr, element) -> None:
+    """Insère `element` dans un `w:pPr` à sa place du schéma CT_PPrBase (avant `w:shd`, `w:spacing`, `w:jc`…)."""
+    from docx.oxml.ns import qn
+
+    suivants = [qn(f"w:{t}") for t in ("shd", "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct", "topLinePunct", "autoSpaceDE",
+                                       "autoSpaceDN", "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents",
+                                       "suppressOverlap", "jc", "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl", "divId",
+                                       "cnfStyle", "rPr", "sectPr", "pPrChange")]
+    if element.tag == qn("w:shd"):
+        suivants = suivants[1:]
+    suivant = next((e for e in ppr if e.tag in suivants), None)
+    if suivant is not None:
+        suivant.addprevious(element)
+    else:
+        ppr.append(element)
+
+
+def bordure_paragraphe(ppr, cote: str, couleur: str, taille: int, espace: int) -> None:
+    """Bordure d'un seul côté dans un `w:pPr` (remplace une bordure existante)."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    if ppr.find(qn("w:pBdr")) is not None:
+        ppr.remove(ppr.find(qn("w:pBdr")))
+    bdr, c = OxmlElement("w:pBdr"), OxmlElement(f"w:{cote}")
+    for k, v in (("w:val", "single"), ("w:sz", str(taille)), ("w:space", str(espace)), ("w:color", couleur.lstrip("#"))):
+        c.set(qn(k), v)
+    bdr.append(c)
+    inserer_ppr(ppr, bdr)
+
+
+def styles_charte(d):
+    """Page A4, marges, interligne et styles Normal, Title, Heading 1 à 3 de la charte ; rend la section."""
+    from docx.shared import Cm, Pt
+
     sec = d.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(2.3)
@@ -331,23 +394,20 @@ def rapport(chemin: Path, png: Path) -> None:
         st[nom].font.bold = False  # « Sora SemiBold » porte déjà la graisse 600 : pas de gras synthétique
         st[nom].paragraph_format.space_before = Pt(14)
         st[nom].paragraph_format.space_after = Pt(6)
-    ppr = st["Title"].element.get_or_add_pPr()
-    if ppr.find(qn("w:pBdr")) is not None:
-        ppr.remove(ppr.find(qn("w:pBdr")))
     # filet or sous le titre (B5) : trait `accent` de 3 pt, 5,31:1 sur `surface`
-    bdr, bas = OxmlElement("w:pBdr"), OxmlElement("w:bottom")
-    for k, v in (("w:val", "single"), ("w:sz", "24"), ("w:space", "6"), ("w:color", C["accent"].lstrip("#"))):
-        bas.set(qn(k), v)
-    bdr.append(bas)
-    suivants = [qn(f"w:{t}") for t in ("shd", "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct", "topLinePunct", "autoSpaceDE",
-                                       "autoSpaceDN", "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents",
-                                       "suppressOverlap", "jc", "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl", "divId",
-                                       "cnfStyle", "rPr", "sectPr", "pPrChange")]
-    suivant = next((e for e in ppr if e.tag in suivants), None)  # CT_PPrBase : pBdr avant shd, spacing, jc…
-    if suivant is not None:
-        suivant.addprevious(bdr)
-    else:
-        ppr.append(bdr)
+    bordure_paragraphe(st["Title"].element.get_or_add_pPr(), "bottom", C["accent"], 24, 6)
+    return sec
+
+
+def rapport(chemin: Path, png: Path) -> None:
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt
+
+    d = Document()
+    sec = styles_charte(d)
 
     d.add_heading("Rapport d'activité", 0)
     d.add_paragraph("Spécimen Office : un rapport construit depuis les jetons de la charte générique, en thème clair.")

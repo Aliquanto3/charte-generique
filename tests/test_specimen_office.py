@@ -155,3 +155,32 @@ def test_rapport_filet_or_sous_le_titre(paquets):
     assert bas.get(qn("w:color")) == charger()["clair"]["accent"][1:]
     assert int(bas.get(qn("w:sz"))) >= 12
     assert all(d.styles[n].font.bold is False for n in ("Title", "Heading 1", "Heading 2", "Heading 3"))
+
+
+@pytest.fixture(scope="module")
+def modeles():
+    import sys
+
+    sys.path.insert(0, str(OFFICE))
+    spec = importlib.util.spec_from_file_location("modeles_office", OFFICE / "modeles.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _parties(chemin):
+    with zipfile.ZipFile(chemin) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+@pytest.mark.parametrize("nom,fabriquer", [("charte.potx", "potx"), ("charte.dotx", "dotx")])
+def test_modeles_reproductibles_et_a_jour(modeles, tmp_path, nom, fabriquer):
+    a, b = tmp_path / "a" / nom, tmp_path / "b" / nom
+    getattr(modeles, fabriquer)(a)
+    getattr(modeles, fabriquer)(b)
+    assert a.read_bytes() == b.read_bytes()  # deux exécutions : mêmes octets
+    livre = _parties(RACINE / "skills" / "charte" / "modeles" / nom)
+    neuf = _parties(a)
+    assert sorted(livre) == sorted(neuf), "modèle périmé : relancer modeles.py"
+    for partie in livre:
+        assert livre[partie] == neuf[partie], f"{partie} périmée : relancer modeles.py"

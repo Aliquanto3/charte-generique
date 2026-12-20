@@ -110,3 +110,11 @@ def test_seulement_design_cible_absente_et_extrait(tmp_path, capsys):
     assert "`DESIGN.md` à la racine" in capsys.readouterr().out
     assert installer.main(["--cible", str(tmp_path / "b"), "--supports", "web", "--seulement", "favicon"]) == 0
     assert "`DESIGN.md` à la racine" not in capsys.readouterr().out
+
+
+def test_support_office_pose_les_modeles(tmp_path):
+    assert installer.main(["--cible", str(tmp_path), "--supports", "office"]) == 0
+    base = tmp_path / "static" / "charte"
+    for nom in ("charte.potx", "charte.dotx", "charte.thmx"):
+        assert (base / nom).read_bytes() == (installer.RACINE / ("modeles" if nom != "charte.thmx" else "dist") / nom).read_bytes()
+    assert installer.main(["--cible", str(tmp_path), "--supports", "office"]) == 1  # sans --forcer, rien n'est écrasé

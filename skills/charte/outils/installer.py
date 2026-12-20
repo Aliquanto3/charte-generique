@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-DIST, POLICES = RACINE / "dist", RACINE / "polices"
+DIST, POLICES, MODELES = RACINE / "dist", RACINE / "polices", RACINE / "modeles"
 
 WOFF2 = ["sora-latin-600-normal.woff2", "atkinson-hyperlegible-latin-400-normal.woff2", "atkinson-hyperlegible-latin-700-normal.woff2",
          "jetbrains-mono-latin-400-normal.woff2"]
@@ -27,7 +27,7 @@ SUPPORTS: dict[str, dict[str, list[str]]] = {
     "web": {"dist": ["charte.css", "charte-base.css", "favicon.svg", "pictogramme.svg"], "polices": WOFF2},
     "streamlit": {"dist": ["streamlit-clair.toml", "streamlit-sombre.toml"], "polices": WOFF2},
     "python": {"dist": ["charte.py", "charte-clair.mplstyle", "charte-sombre.mplstyle", "plotly-clair.json", "plotly-sombre.json"], "polices": TTF},
-    "office": {"dist": ["charte.thmx", "theme-office.xml"], "polices": TTF},
+    "office": {"dist": ["charte.thmx", "theme-office.xml"], "modeles": ["charte.potx", "charte.dotx"], "polices": TTF},
     "readme": {"dist": ["pictogramme.svg", "mermaid-clair.json", "mermaid-sombre.json"], "polices": []},
 }
 DESIGN = DIST / "DESIGN.md"
@@ -62,6 +62,8 @@ def plan(supports: list[str]) -> dict[str, Path]:
     for s in supports:
         for n in SUPPORTS[s]["dist"]:
             out[n] = DIST / n
+        for n in SUPPORTS[s].get("modeles", []):  # modèles Office, construits par specimens/office/modeles.py
+            out[n] = MODELES / n
         for n in SUPPORTS[s]["polices"]:
             out[f"polices/{n}"] = POLICES / n
     if any(k.startswith("polices/") for k in out):
