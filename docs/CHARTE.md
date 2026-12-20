@@ -240,6 +240,7 @@ Chaque support a ses fichiers dans `skills/charte/dist/`, générés par `genere
 ### Office
 
 - Fichiers : `theme-office.xml` et `charte.thmx` (thème clair, qui imprime bien ; six accents `cat-1` à `cat-6`), polices `Sora SemiBold` (titres) et `Atkinson Hyperlegible` (texte).
+- **Modèles** : `skills/charte/modeles/charte.potx` (16:9, sans diapositive ; dispositions Titre, Titre et contenu, Deux contenus, Section, Titre seul, Vide, Fin ; couverture et fin sur `encre-pleine`, pictogramme et filet en valeurs sombres) et `charte.dotx` (A4 ; styles Titre, Titre 1 à 3, Normal, Citation, Légende, Code et Tableau de la charte). Thème de `theme-office.xml`, polices incorporées ; construits par `specimens/office/modeles.py`.
 - **Polices incorporées** au .pptx et au .docx :
   - Word : `word/fonts/*.odttf`, obfusqués selon ECMA-376 partie 1, §17.8.1 (XOR des 32 premiers octets avec la clé GUID `w:fontKey`, lue octets inversés), `w:embedRegular`/`w:embedBold` dans `fontTable.xml`, `w:embedTrueTypeFonts` dans `settings.xml` ;
   - PowerPoint : `ppt/fonts/*.fntdata` au format Embedded OpenType (le TTF brut est ignoré), `p:embeddedFontLst` après `p:notesSz`.

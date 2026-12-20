@@ -21,6 +21,8 @@ Règles de la charte (le détail et les valeurs sont dans `${CLAUDE_PLUGIN_ROOT}
 
    `--seulement` ne pose que ces groupes (par exemple les polices manquantes d'un dépôt migré). Le script pose aussi `DESIGN.md` (format ouvert google-labs-code/design.md, lu par Codex, Cursor et tout agent de code) à la racine du dépôt cible, sans jamais écraser un `DESIGN.md` existant sans `--forcer` ; groupe `design` pour ne poser que lui. Contrôle facultatif, hors CI, qui demande Node : `npx -p @google/design.md designmd lint DESIGN.md`.
 
+   Le support `office` pose aussi les modèles `charte.potx` (présentation) et `charte.dotx` (rapport), à ouvrir dans PowerPoint et Word, en plus du thème `charte.thmx`.
+
 3. Ajoute au `CLAUDE.md` du dépôt cible l'extrait que le script affiche (une ligne qui pointe vers la charte). L'extrait cite le `DESIGN.md` posé à la racine ; si le dépôt avait déjà un `DESIGN.md` (laissé tel quel), ajoute-lui la même ligne.
 4. Branche les fichiers posés dans le projet (lien du CSS, thème Streamlit, style matplotlib), puis lance `audit`.
 

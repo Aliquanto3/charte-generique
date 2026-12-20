@@ -4,7 +4,7 @@ Usage : uv run --no-project python -I installer.py --cible <dépôt> --supports 
         [--dossier static/charte] [--forcer] [--seulement polices,favicon,pictogramme]
 
 `--seulement` ne garde que certains groupes : `polices` (polices et licences), `favicon`, `pictogramme`, `css`,
-`design` (le seul `DESIGN.md`), ou un nom de fichier exact. `DESIGN.md` se pose à la racine du dépôt cible (pas dans
+`modeles` (`charte.potx` et `charte.dotx`), `design` (le seul `DESIGN.md`), ou un nom de fichier exact. `DESIGN.md` se pose à la racine du dépôt cible (pas dans
 le dossier de la charte), avec tout support ; un `DESIGN.md` existant est laissé tel quel sans `--forcer`. Licences : `polices/OFL-<famille>.txt`
 (famille en minuscules, sans espace ni tiret).
 N'écrase rien sans `--forcer`. Affiche les fichiers posés et l'extrait à coller dans le `CLAUDE.md` du dépôt cible.
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-DIST, POLICES = RACINE / "dist", RACINE / "polices"
+DIST, POLICES, MODELES = RACINE / "dist", RACINE / "polices", RACINE / "modeles"
 
 WOFF2 = ["sora-latin-600-normal.woff2", "atkinson-hyperlegible-latin-400-normal.woff2", "atkinson-hyperlegible-latin-700-normal.woff2",
          "jetbrains-mono-latin-400-normal.woff2"]
@@ -27,7 +27,7 @@ SUPPORTS: dict[str, dict[str, list[str]]] = {
     "web": {"dist": ["charte.css", "charte-base.css", "favicon.svg", "pictogramme.svg"], "polices": WOFF2},
     "streamlit": {"dist": ["streamlit-clair.toml", "streamlit-sombre.toml"], "polices": WOFF2},
     "python": {"dist": ["charte.py", "charte-clair.mplstyle", "charte-sombre.mplstyle", "plotly-clair.json", "plotly-sombre.json"], "polices": TTF},
-    "office": {"dist": ["charte.thmx", "theme-office.xml"], "polices": TTF},
+    "office": {"dist": ["charte.thmx", "theme-office.xml"], "modeles": ["charte.potx", "charte.dotx"], "polices": TTF},
     "readme": {"dist": ["pictogramme.svg", "mermaid-clair.json", "mermaid-sombre.json"], "polices": []},
 }
 DESIGN = DIST / "DESIGN.md"
@@ -39,6 +39,7 @@ GROUPES = {
     "favicon": lambda k: k.startswith("favicon."),
     "pictogramme": lambda k: k.startswith("pictogramme."),
     "css": lambda k: k.endswith(".css"),
+    "modeles": lambda k: k.endswith((".potx", ".dotx")),
 }
 
 
@@ -62,6 +63,8 @@ def plan(supports: list[str]) -> dict[str, Path]:
     for s in supports:
         for n in SUPPORTS[s]["dist"]:
             out[n] = DIST / n
+        for n in SUPPORTS[s].get("modeles", []):  # modèles Office, construits par specimens/office/modeles.py
+            out[n] = MODELES / n
         for n in SUPPORTS[s]["polices"]:
             out[f"polices/{n}"] = POLICES / n
     if any(k.startswith("polices/") for k in out):

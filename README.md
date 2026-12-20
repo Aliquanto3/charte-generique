@@ -13,6 +13,7 @@ Charte graphique générique, sombre d'abord, pour des applications web, des rap
 - **Jetons** : [`skills/charte/jetons/charte.tokens.json`](skills/charte/jetons/charte.tokens.json), au format DTCG 2025.10, source unique de toutes les valeurs.
 - **Charte lisible** : [`docs/CHARTE.md`](docs/CHARTE.md), v2.1 (rôles, palettes séquentielle et divergente, règles d'usage et par support, typographie et polices incorporées dans Office, formes, pictogramme).
 - **Fichiers prêts à l'emploi** : [`skills/charte/dist/`](skills/charte/dist/) (CSS, Python, matplotlib, plotly, Streamlit, mermaid, Office, SVG), généré par `uv run --no-project python -I skills/charte/generer.py` (`--verifier` en CI).
+- **Modèles Office** : [`skills/charte/modeles/`](skills/charte/modeles/) : `charte.potx` (présentation 16:9 : couverture et fin sur encre, sections, un ou deux contenus) et `charte.dotx` (rapport A4 : titres, citation, légende, code, tableau), aux couleurs et aux polices de la charte, polices incorporées ; construits par `specimens/office/modeles.py`, posés par `init` avec le support `office`.
 - **DESIGN.md** : [`skills/charte/dist/DESIGN.md`](skills/charte/dist/DESIGN.md), la charte au format ouvert [design.md](https://github.com/google-labs-code/design.md) pour tout agent de code ; posé à la racine d'un dépôt par `init`.
 - **Contrôles** : contrastes WCAG 2.1 (pictogramme et étiquette de badge compris), écart entre les pas des palettes et distinction des séries de graphique, en vision normale et en dyschromatopsie.
 
