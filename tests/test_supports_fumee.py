@@ -136,8 +136,10 @@ def test_analyser_puis_importer_le_moteur(tmp_path):
     assert "Couleurs : principale #1D5BC2" in r.stdout
     contrat = json.loads((tmp_path / "charte" / "contrat.json").read_text(encoding="utf-8"))
     assert contrat["palette_moteur"]["marque"] == "1D5BC2"
-    # polices absentes de la table : les grands chiffres débordent sous leur cadre, marge prudente (0,1 em + 0,02)
-    assert contrat["rendu"]["marge_descente"] == 0.12
+    # polices hors table mais incorporées au modèle : descente hhea lue (Sora, Atkinson 0,29 em), soit 0,04 em
+    # au-delà de Carlito, plus 0,02 de marge ; aucune estimation prudente
+    assert contrat["rendu"]["marge_descente"] == 0.06
+    assert "descente estimée" not in r.stdout
 
     env = dict(ENV, CONTRAT_CHARTE=str(tmp_path / "charte" / "contrat.json"))
     modules = ["charte", "teintes", "gabarits", "natifs", "patterns", "patterns_denses", "build_deck", "composer",
@@ -154,3 +156,75 @@ def test_analyser_puis_importer_le_moteur(tmp_path):
     assert r.returncode == 0, r.stderr[-1500:]
     assert r.stdout.split() == ["#1D5BC2", "#618CD4"]
     assert not re.search(r"@\{", r.stdout)
+
+
+def _module(nom, fichier):
+    spec = importlib.util.spec_from_file_location(nom, fichier)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_descente_lue_dans_la_police_incorporee():
+    pytest.importorskip("pptx")
+    analyser = _module("analyser_supports", SCRIPTS / "analyser.py")
+    incorporer = _module("incorporer_office", RACINE / "specimens" / "office" / "incorporer.py")
+    polices = RACINE / "skills" / "charte" / "polices"
+    ttf = (polices / "atkinson-hyperlegible-latin-700-normal.ttf").read_bytes()
+    enveloppe = incorporer.eot(ttf)  # format écrit par l'incorporation PPTX du dépôt
+    assert analyser._police_brute(enveloppe) == ttf
+    assert analyser._police_brute(b"\x00" * 40) is None
+    assert analyser.descente_hhea(ttf) == pytest.approx(0.29)
+    jetbrains = (polices / "jetbrains-mono-latin-400-normal.ttf").read_bytes()
+    incorporees = {"atkinson hyperlegible": [enveloppe], "jetbrains mono": [jetbrains]}
+    assert analyser.descente("Atkinson Hyperlegible", incorporees) == (0.04, "police incorporée")
+    assert analyser.descente("JetBrains Mono", incorporees) == (0.05, "police incorporée")
+    assert analyser.descente("Calibri", incorporees) == (0.0, "table")
+    assert analyser.descente("Police Inconnue", incorporees) == (analyser.DESCENTE_PRUDENTE, None)
+    assert analyser.descente("Police Tronquée", {"police tronquée": [ttf[:40]]}) == (analyser.DESCENTE_PRUDENTE, None)
+
+
+def test_typographie_signale_la_descente_estimee():
+    pytest.importorskip("pptx")
+    analyser = _module("analyser_supports", SCRIPTS / "analyser.py")
+    avis, questions = [], []
+    _, mesures = analyser.typographie("Police Inconnue", "Calibri", None, questions, {}, avis)
+    assert mesures["descente"] == analyser.DESCENTE_PRUDENTE  # une seule marge pour tous les textes : la plus profonde
+    assert avis == [f"descente estimée pour la police « Police Inconnue » (ni dans la table ni incorporée au modèle) : "
+                    f"marge prudente de {analyser.DESCENTE_PRUDENTE} em"]
+    avis.clear()
+    _, mesures = analyser.typographie("Calibri", "Calibri", None, questions, {}, avis)
+    assert mesures["descente"] == 0.0 and not avis
+
+
+def test_outils_de_rendu(tmp_path):
+    for module in ("pptx", "lxml", "PIL"):
+        pytest.importorskip(module)
+    modele = _modele_cinq_slides(tmp_path)
+    r = lancer(SCRIPTS / "analyser.py", modele, "-o", tmp_path / "charte")
+    assert r.returncode == 0, r.stdout + r.stderr
+    faux = tmp_path / "pf" / "LibreOffice" / "program" / "soffice.exe"
+    faux.parent.mkdir(parents=True)
+    faux.write_bytes(b"")
+    code = ("import os, shutil, sys, validate_rendu as v\n"
+            "shutil.which = lambda nom: None\n"
+            f"os.environ['ProgramFiles'] = {str(tmp_path / 'pf')!r}\n"
+            "os.environ.pop('ProgramFiles(x86)', None)\n"
+            f"assert v.trouver_soffice() == {str(faux)!r}, v.trouver_soffice()\n"
+            "os.environ['ProgramFiles'] = os.path.join(os.environ['ProgramFiles'], 'vide')\n"
+            "assert v.trouver_soffice() in (None, '/Applications/LibreOffice.app/Contents/MacOS/soffice')\n"
+            "try:\n import pypdfium2\nexcept ImportError:\n pypdfium2 = None\n"
+            f"illisible = {str(tmp_path / 'illisible.pdf')!r}\n"
+            "open(illisible, 'wb').write(b'pas un pdf')\n"
+            "print(v.pdf_en_png(illisible, illisible[:-4]), pypdfium2 is not None)\n"
+            "if pypdfium2:\n"
+            "  doc = pypdfium2.PdfDocument.new(); doc.new_page(960, 540); doc.new_page(960, 540)\n"
+            f"  doc.save({str(tmp_path / 'deux.pdf')!r}); doc.close()\n"
+            f"  assert v.pdf_en_png({str(tmp_path / 'deux.pdf')!r}, {str(tmp_path / 'page')!r})\n"
+            "  from PIL import Image\n"
+            f"  tailles = [Image.open(os.path.join({str(tmp_path)!r}, f'page-{{i}}.png')).size for i in (1, 2)]\n"
+            "  assert tailles == [(v.LARGEUR_PNG, 720)] * 2, tailles\n")
+    env = dict(ENV, CONTRAT_CHARTE=str(tmp_path / "charte" / "contrat.json"))
+    r = lancer("-c", code, cwd=SCRIPTS, env=env)
+    assert r.returncode == 0, r.stderr[-1500:]
+    assert r.stdout.split()[0] == "False"  # PDF illisible : rendu non exécuté, sans exception

@@ -425,7 +425,7 @@ def trouver_soffice():
 
 def pdf_en_png(pdf, prefixe):
  """Une image PNG par page, de largeur LARGEUR_PNG : pdftoppm s'il est là, sinon pypdfium2
- (installé avec pdfplumber). Rend False si aucun des deux n'est disponible."""
+ (installé avec pdfplumber). Rend False si aucun des deux n'est disponible ou si le PDF est illisible."""
  pdftoppm = shutil.which("pdftoppm")
  if pdftoppm:
   subprocess.run([pdftoppm, "-png", "-scale-to-x", str(LARGEUR_PNG), "-scale-to-y", "-1", pdf, prefixe],
@@ -435,7 +435,10 @@ def pdf_en_png(pdf, prefixe):
   import pypdfium2
  except ImportError:
   return False
- doc = pypdfium2.PdfDocument(pdf)
+ try:
+  doc = pypdfium2.PdfDocument(pdf)
+ except Exception:  # PDF illisible (PdfiumError) : rendu non exécuté, pas d'arrêt du contrôle
+  return False
  try:
   for rang, page in enumerate(doc, 1):
    image = page.render(scale=LARGEUR_PNG / page.get_width()).to_pil()
@@ -480,7 +483,8 @@ def rendre(chemin, dossier):
    return [], None
   pdf = os.path.join(dossier, "deck.pdf")
   shutil.copy(pdf_tmp, pdf)
-  pdf_en_png(pdf, os.path.join(dossier, "page"))
+  if not pdf_en_png(pdf, os.path.join(dossier, "page")):
+   return [], None
  pages = sorted((f for f in os.listdir(dossier) if f.startswith("page") and f.endswith(".png")),
     key=lambda f: int(re.findall(r"\d+", f)[-1]))
  sortie = []
