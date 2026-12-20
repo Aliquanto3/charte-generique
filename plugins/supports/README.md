@@ -35,7 +35,8 @@ donne la commande `uv run --with …` équivalente.
   téléchargé. Sans navigateur, la commande s'arrête sur `NAVIGATEUR INDISPONIBLE`.
 - **cairosvg** demande la bibliothèque native Cairo. Sans elle, les aperçus PNG des schémas manquent ; la
   commande le signale par une ligne `AVIS`.
-- **Rendu** : LibreOffice et pdftoppm servent au contrôle de rendu. Absents, ce contrôle sort en
+- **Rendu** : LibreOffice (cherché aussi dans son dossier d'installation habituel) et pdftoppm, ou à défaut
+  pypdfium2 (installé avec pdfplumber), servent au contrôle de rendu. Absents, ce contrôle sort en
   `AVIS - non exécuté`, jamais compté comme réussi ; de même pour pdfplumber et le dictionnaire.
 - `fc-list` absent (Windows) : repli sans erreur sur la police de mesure Carlito.
 

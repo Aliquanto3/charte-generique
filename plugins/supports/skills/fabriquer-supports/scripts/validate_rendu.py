@@ -412,10 +412,55 @@ def demasquer(chemin, sortie):
  return masquees
 
 
-def rendre(chemin, dossier):
- soffice = shutil.which("soffice") or shutil.which("libreoffice")
+def trouver_soffice():
+ """LibreOffice dans le PATH, sinon dans son dossier d'installation habituel (Windows, macOS)."""
+ trouve = shutil.which("soffice") or shutil.which("libreoffice")
+ if trouve:
+  return trouve
+ candidats = [os.path.join(os.environ.get(v, ""), "LibreOffice", "program", "soffice.exe")
+     for v in ("ProgramFiles", "ProgramFiles(x86)") if os.environ.get(v)]
+ candidats.append("/Applications/LibreOffice.app/Contents/MacOS/soffice")
+ return next((c for c in candidats if os.path.isfile(c)), None)
+
+
+def pdf_en_png(pdf, prefixe):
+ """Une image PNG par page, de largeur LARGEUR_PNG : pdftoppm s'il est là, sinon pypdfium2
+ (installé avec pdfplumber). Rend False si aucun des deux n'est disponible."""
  pdftoppm = shutil.which("pdftoppm")
- if not soffice or not pdftoppm:
+ if pdftoppm:
+  subprocess.run([pdftoppm, "-png", "-scale-to-x", str(LARGEUR_PNG), "-scale-to-y", "-1", pdf, prefixe],
+     capture_output=True, timeout=300)
+  return True
+ try:
+  import pypdfium2
+ except ImportError:
+  return False
+ doc = pypdfium2.PdfDocument(pdf)
+ try:
+  for rang, page in enumerate(doc, 1):
+   image = page.render(scale=LARGEUR_PNG / page.get_width()).to_pil()
+   image.save(f"{prefixe}-{rang}.png")
+ finally:
+  doc.close()
+ return True
+
+
+def outils_rendu():
+ """Vrai si le rendu PNG peut tourner sur ce poste."""
+ if not trouver_soffice():
+  return False
+ if shutil.which("pdftoppm"):
+  return True
+ try:
+  import pypdfium2  # noqa: F401
+ except ImportError:
+  return False
+ return True
+
+
+def rendre(chemin, dossier):
+ soffice = trouver_soffice()
+ if not outils_rendu():
   return [], None
  os.makedirs(dossier, exist_ok=True)
  for ancien in os.listdir(dossier):
@@ -435,8 +480,7 @@ def rendre(chemin, dossier):
    return [], None
   pdf = os.path.join(dossier, "deck.pdf")
   shutil.copy(pdf_tmp, pdf)
-  subprocess.run([pdftoppm, "-png", "-scale-to-x", str(LARGEUR_PNG), "-scale-to-y", "-1",
-      pdf, os.path.join(dossier, "page")], capture_output=True, timeout=300)
+  pdf_en_png(pdf, os.path.join(dossier, "page"))
  pages = sorted((f for f in os.listdir(dossier) if f.startswith("page") and f.endswith(".png")),
     key=lambda f: int(re.findall(r"\d+", f)[-1]))
  sortie = []
@@ -587,7 +631,7 @@ def controler(chemin, dossier=None, faire_planche=False, externes=()):
    sortie = planche(rendus, os.path.splitext(chemin)[0] + "_planche.png")
    print(f"planche : {sortie}")
  else:
-  avis.append("rendu PNG et textes hors cadre (LibreOffice ou pdftoppm absent) : controle visuel a faire ailleurs")
+  avis.append("rendu PNG et textes hors cadre (LibreOffice, ou pdftoppm et pypdfium2, absents) : controle visuel a faire ailleurs")
  for i in infos:
   print(f"INFO - {i}")
  for w in warns:
