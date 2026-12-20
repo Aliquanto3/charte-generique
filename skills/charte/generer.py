@@ -373,7 +373,7 @@ def design_md(j: dict) -> str:
         return _yaml_str(j["police"][r]["familles"][0])
 
     lignes = ["---", "version: alpha", 'name: "Charte générique"',
-              f"description: \"Charte graphique sobre, sombre d'abord, version {j['version']}, contrastes WCAG 2.1 AA vérifiés.\"",
+              "description: " + _yaml_str(f"Charte graphique sobre, sombre d'abord, version {j['version']}, contrastes WCAG 2.1 AA vérifiés."),
               "colors:", f"  primary: {_yaml_str(s['primaire'])}"]
     utiles = sorted({r for _, b, t in COMPOSANTS for r in (b, t)}, key=lambda r: list(s).index(r))
     for theme, t in (("dark", s), ("light", c)):

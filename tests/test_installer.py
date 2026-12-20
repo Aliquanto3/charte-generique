@@ -101,3 +101,12 @@ def test_seulement_design(tmp_path):
     autre = tmp_path / "b"
     assert installer.main(["--cible", str(autre), "--supports", "web", "--seulement", "favicon"]) == 0
     assert not (autre / "DESIGN.md").exists()
+
+
+def test_seulement_design_cible_absente_et_extrait(tmp_path, capsys):
+    neuf = tmp_path / "neuf"
+    assert installer.main(["--cible", str(neuf), "--supports", "web", "--seulement", "design"]) == 0
+    assert (neuf / "DESIGN.md").is_file()
+    assert "`DESIGN.md` à la racine" in capsys.readouterr().out
+    assert installer.main(["--cible", str(tmp_path / "b"), "--supports", "web", "--seulement", "favicon"]) == 0
+    assert "`DESIGN.md` à la racine" not in capsys.readouterr().out
