@@ -171,13 +171,19 @@ def substitut(police):
     return jumelle.group(1) if jumelle and jumelle.group(1).lower() in familles else "Carlito"
 
 
+DESCENTE_PRUDENTE = 0.1  # em : débord sous le cadre d'une police dont on n'a pas la mesure (grands chiffres)
+
+
 def typographie(titres, corps, moteur, questions):
     c = chasse(corps)
     if c is None:
-        c = {"normal": 1.08, "gras": 1.12, "descente": 0.0}
+        c = {"normal": 1.08, "gras": 1.12, "descente": DESCENTE_PRUDENTE}
         questions.append({"cle": "typographie.mesure.ajustement", "retenu": {"normal": 112, "gras": 116}, "choix": [],
                           "question": f"Je ne connais pas la largeur de la police « {corps} » : j'ai pris une marge prudente. Après un premier support, "
                                       "dites-moi si des textes passent à la ligne dans PowerPoint alors qu'ils tenaient à l'aperçu."})
+    # Les grands chiffres sont posés dans la police de corps comme dans celle des titres : le débord sous le cadre
+    # est celui de la plus profonde des deux (une police absente de la table prend la marge prudente).
+    c = {**c, "descente": max(c.get("descente", 0.0), (chasse(titres) or {"descente": DESCENTE_PRUDENTE})["descente"])}
     ajust = {"normal": max(100, round(c["normal"] * 100 + 4)), "gras": max(100, round(c["gras"] * 100 + 4))}
     polices = os.path.join(moteur, "assets", "polices") if moteur else os.path.join("assets", "polices")
     return {"titres": titres, "corps": corps, "plancher_pt": 12,

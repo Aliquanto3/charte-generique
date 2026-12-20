@@ -136,6 +136,8 @@ def test_analyser_puis_importer_le_moteur(tmp_path):
     assert "Couleurs : principale #1D5BC2" in r.stdout
     contrat = json.loads((tmp_path / "charte" / "contrat.json").read_text(encoding="utf-8"))
     assert contrat["palette_moteur"]["marque"] == "1D5BC2"
+    # polices absentes de la table : les grands chiffres débordent sous leur cadre, marge prudente (0,1 em + 0,02)
+    assert contrat["rendu"]["marge_descente"] == 0.12
 
     env = dict(ENV, CONTRAT_CHARTE=str(tmp_path / "charte" / "contrat.json"))
     modules = ["charte", "teintes", "gabarits", "natifs", "patterns", "patterns_denses", "build_deck", "composer",
