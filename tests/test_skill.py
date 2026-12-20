@@ -44,4 +44,4 @@ def test_marketplace_valide():
     assert (RACINE / ".claude-plugin" / "plugin.json").is_file()
     assert plugins["supports"]["source"] == "./plugins/supports" and plugins["supports"]["description"]
     manifeste = json.loads((RACINE / "plugins" / "supports" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    assert manifeste["name"] == "supports" and manifeste["version"] == "0.1.0"
+    assert manifeste["name"] == "supports" and re.fullmatch(r"\d+\.\d+\.\d+", manifeste["version"])

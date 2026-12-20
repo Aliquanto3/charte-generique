@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import zlib
 
 from pptx import Presentation
 from pptx.oxml.ns import qn
@@ -171,13 +172,105 @@ def substitut(police):
     return jumelle.group(1) if jumelle and jumelle.group(1).lower() in familles else "Carlito"
 
 
-def typographie(titres, corps, moteur, questions):
+# « descente » (em) : débord du texte sous son cadre au rendu LibreOffice, au-delà de celui de Carlito, que la
+# tolérance du contrôle absorbe déjà. Étalonnage du 2026-12-20 (témoin rendu sous Windows, polices incorporées) :
+# le débord vaut la descente `hhea` de la police moins 0,20 em (Carlito 0,25 -> 0,05 ; Atkinson Hyperlegible et
+# Sora 0,29 -> 0,09 ; JetBrains Mono 0,30 -> 0,10 ; Georgia 0,22 -> 0,02 ; Arial 0,21 -> 0,01). La tolérance du
+# contrôle absorbe déjà le débord de Carlito (table : 0,0) : on retient donc la descente `hhea` moins celle de
+# Carlito (0,25), soit 0,04 pour Atkinson Hyperlegible et Sora, 0,05 pour JetBrains Mono.
+DESCENTE_CARLITO = 0.25
+DESCENTE_PRUDENTE = 0.1  # em : dernier recours, police ni dans la table ni lisible dans le modèle
+MAGIES_POLICE = (b"\x00\x01\x00\x00", b"OTTO", b"true")
+
+
+def _police_brute(donnees):
+    """TTF ou OTF d'un fichier de police incorporée : brut, ou extrait d'une enveloppe Embedded OpenType non
+    compressée (XOR 0x50 défait). None si illisible (compression MTX, format inconnu)."""
+    import struct
+    if donnees[:4] in MAGIES_POLICE:
+        return donnees
+    if len(donnees) < 16:
+        return None
+    taille, taille_police, _, drapeaux = struct.unpack("<IIII", donnees[:16])
+    if taille != len(donnees) or taille_police > taille or drapeaux & 0x4:
+        return None
+    police = donnees[taille - taille_police:]
+    if drapeaux & 0x10000000:
+        police = bytes(b ^ 0x50 for b in police)
+    return police if police[:4] in MAGIES_POLICE else None
+
+
+def descente_hhea(police):
+    """Descente `hhea` d'un TTF/OTF, en em (positive) ; None si les tables manquent ou sont tronquées."""
+    import struct
+    try:
+        n = struct.unpack(">H", police[4:6])[0]
+        tables = {police[12 + 16 * i:16 + 16 * i]: struct.unpack(">I", police[20 + 16 * i:24 + 16 * i])[0] for i in range(n)}
+        unites = struct.unpack(">H", police[tables[b"head"] + 18:tables[b"head"] + 20])[0]
+        descente = struct.unpack(">h", police[tables[b"hhea"] + 6:tables[b"hhea"] + 8])[0]
+    except (struct.error, KeyError):
+        return None
+    return -descente / unites if unites else None
+
+
+def polices_incorporees(chemin):
+    """{nom de police en minuscules: [fichiers de police]} des polices incorporées au modèle (p:embeddedFontLst)."""
+    import html
+    import zipfile
+    try:
+        with zipfile.ZipFile(chemin) as z:
+            xml = z.read("ppt/presentation.xml").decode("utf-8", "replace")
+            rels = z.read("ppt/_rels/presentation.xml.rels").decode("utf-8", "replace")
+            cibles = {}
+            for rel in re.findall(r"<Relationship\b[^>]*>", rels):
+                rid, cible = re.search(r'\bId="([^"]+)"', rel), re.search(r'\bTarget="([^"]+)"', rel)
+                if rid and cible:
+                    cibles[rid.group(1)] = cible.group(1)
+            trouvees = {}
+            for bloc in re.findall(r"<p:embeddedFont>(.*?)</p:embeddedFont>", xml, re.S):
+                nom = re.search(r'<p:font\b[^>]*\btypeface="([^"]*)"', bloc)
+                if not nom:
+                    continue
+                for rid in re.findall(r'<p:(?:regular|bold|italic|boldItalic)\b[^>]*\br:id="([^"]+)"', bloc):
+                    cible = cibles.get(rid, "")
+                    chemin_part = cible.lstrip("/") if cible.startswith("/") else "ppt/" + cible
+                    try:
+                        trouvees.setdefault(html.unescape(nom.group(1)).lower(), []).append(z.read(chemin_part))
+                    except (KeyError, zlib.error):  # partie absente ou flux deflate corrompu : police ignorée
+                        continue
+            return trouvees
+    except (OSError, KeyError, zipfile.BadZipFile, zlib.error):
+        return {}
+
+
+def descente(police, incorporees):
+    """(descente en em, origine) : table des polices, sinon métriques de la police incorporée au modèle, sinon
+    la marge prudente (origine None)."""
+    entree = chasse(police) or {}
+    if "descente" in entree:
+        return entree["descente"], "table"
+    mesures = [d for d in (descente_hhea(p) for p in map(_police_brute, incorporees.get(police.lower(), [])) if p) if d is not None]
+    if mesures:
+        return round(max(0.0, max(mesures) - DESCENTE_CARLITO), 3), "police incorporée"
+    return DESCENTE_PRUDENTE, None
+
+
+def typographie(titres, corps, moteur, questions, incorporees=None, avis=None):
     c = chasse(corps)
     if c is None:
-        c = {"normal": 1.08, "gras": 1.12, "descente": 0.0}
+        c = {"normal": 1.08, "gras": 1.12}
         questions.append({"cle": "typographie.mesure.ajustement", "retenu": {"normal": 112, "gras": 116}, "choix": [],
                           "question": f"Je ne connais pas la largeur de la police « {corps} » : j'ai pris une marge prudente. Après un premier support, "
                                       "dites-moi si des textes passent à la ligne dans PowerPoint alors qu'ils tenaient à l'aperçu."})
+    # Les grands chiffres sont posés dans la police de corps comme dans celle des titres, et le contrôle applique une
+    # seule marge à tous les textes : le débord retenu est celui de la plus profonde des deux.
+    profondeurs = []
+    for police in dict.fromkeys((corps, titres)):
+        valeur, origine = descente(police, incorporees or {})
+        if origine is None and avis is not None:
+            avis.append(f"descente estimée pour la police « {police} » (ni dans la table ni incorporée au modèle) : marge prudente de {valeur} em")
+        profondeurs.append(valeur)
+    c = {**c, "descente": max(profondeurs)}
     ajust = {"normal": max(100, round(c["normal"] * 100 + 4)), "gras": max(100, round(c["gras"] * 100 + 4))}
     polices = os.path.join(moteur, "assets", "polices") if moteur else os.path.join("assets", "polices")
     return {"titres": titres, "corps": corps, "plancher_pt": 12,
@@ -397,7 +490,8 @@ def analyser(chemin, organisation=None, moteur=None):
     if "contenu" not in roles or "couverture" not in roles:
         return None, questions, ["Modèle illisible : il manque au moins la couverture ou la slide de contenu."]
 
-    typo, mesures = typographie(police_titres, police_corps, moteur, questions)
+    avis = []
+    typo, mesures = typographie(police_titres, police_corps, moteur, questions, polices_incorporees(chemin), avis)
     graisse_titre = (chasse(police_titres) or {"gras": 1.12})["gras"]
     a_pied = any(genre(ph) in PIED for s in prs.slides for ph in s.placeholders)
     ossature = {"couverture": couverture(prs, roles["couverture"])}
@@ -443,6 +537,7 @@ def analyser(chemin, organisation=None, moteur=None):
                 *(["- Pied de page (date, texte, numéro) : repris des slides du modèle."] if a_pied else []),
                 *([f"- Dispositions {purge[0]} à {purge[1] - 1} : inutilisées et porteuses d'un objet incorporé, retirées des fichiers produits."] if purge else []),
                 *([f"- Absent du modèle : {', '.join(manquants)}."] if manquants else []),
+                *[f"- AVIS - {a}." for a in avis],
                 "", f"## À confirmer ({len(questions)})", ""] + [f"{i}. {q['question']}" for i, q in enumerate(questions, 1)]
     return contrat, questions, rapport
 
