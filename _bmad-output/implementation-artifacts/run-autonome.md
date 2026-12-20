@@ -42,3 +42,9 @@ Au plus 1 stories en développement à la fois
 - 2026-12-20 17:47 · 7.3 · attente humaine · licence APCA restrictive, décision demandée (recommandation : réserve) ·
 - 2026-12-20 17:50 · 7.3 · décision · Anaël : réserve (licence APCA) ·
 - 2026-12-20 17:50 · 7.5 · dev · notes de version, version 1.1.0 ·
+- 2026-12-20 18:58 · 8.1 · dev · fini · a4ff4ad
+- 2026-12-20 19:04 · 8.1 · second-avis · 2 high (import propale restant, build_propale), 3 medium, 4 low · a4ff4ad
+- 2026-12-20 19:14 · 8.1 · review · passe 1, 6 Important corrigés · 5dc05fd
+- 2026-12-20 19:19 · 8.1 · review · passe 2, 1 medium corrigé (fontconfig hors /tmp partagé) · 2d11a38
+- 2026-12-20 19:28 · 8.1 · fusion · PR #22 MERGED · e860a97
+- 2026-12-20 19:29 · release · dev · notes v1.2.0 ·
