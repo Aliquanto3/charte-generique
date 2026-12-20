@@ -218,7 +218,7 @@ def test_selecteur_et_texte_court():
 # --- Cible, dépendance --------------------------------------------------------
 
 @pytest.mark.parametrize("url", ["https://example.org/", "http://exemple.fr:8000/x", "http://localhost.evil.com/", "ftp://localhost/",
-                                 "http://evil.com\\@localhost/", "http://user@localhost/", "file://hote/partage/x.html",
+                                 "http://evil.com\\@localhost/", "http://user@localhost/", "file://hote/partage/x.html", "file:////hote/partage/x.html",
                                  "http://evil.com\\.localhost/", "http://local host/"])
 def test_urls_distantes_refusees(url):
     with pytest.raises(ValueError):

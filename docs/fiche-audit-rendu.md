@@ -59,3 +59,10 @@ CI absente : branche non poussée, la CI du dépôt ne tourne que sur PR et sur 
 - Nit · low · reviewer · corrigé : arrêts de dégradé en `oklch`/`hsl`/`lab` non lus, dégradé ignoré en silence ; ils sont lus, et un dégradé illisible donne `revoir`.
 - Nit · low · reviewer · reporté (limite documentée dans `docs/SKILL-CHARTE.md`) : une chaîne local → local → distant n'est arrêtée qu'à l'URL finale, la requête distante étant déjà partie ; vérification à faire si un serveur local réel redirige en cascade.
 - Complexité : 0 constat (couples réduits à 32 par couche, parcours O(éléments × profondeur)).
+
+### Passe 2 (2026-12-20, SHA revu 936ecf1, CI absente)
+Relecture de `d23faa9..936ecf1` ; vérifié dans Chromium : opacité imbriquée (noir 0,5 contenant blanc 0,5 : #808080 sur #BFBFBF, conforme au calcul), `outline: auto` sur fond sombre, ombre au repos (échec) ou apparue au focus (passe), dégradé `oklch` lu, page servie en http avec police, image et iframe locales, redirection local → local suivie : aucun faux positif ni blocage.
+- Important · low · reviewer · corrigé : `file:////hote/partage/…` (UNC à quatre barres) passait `url_locale`. Refusé, test ajouté.
+- Nit · low · reviewer · rejeté : les sous-ressources distantes (police, image) d'une page locale ne sont pas bloquées ; choix assumé (seule la navigation est gardée), le rendu doit rester fidèle.
+- Nit · low · reviewer · non corrigé : au-delà de 32 couples par couche (dégradés imbriqués), le tri par contraste sur le fond de page peut écarter le pire cas final ; sans effet sur les pages courantes (9 échantillons par dégradé).
+- Complexité : 0 constat.

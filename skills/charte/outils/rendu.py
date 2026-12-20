@@ -58,7 +58,7 @@ def url_locale(url: str) -> bool:
         return False
     u = urlparse(url)
     if u.scheme.lower() == "file":
-        return u.netloc.lower() in ("", "localhost")
+        return u.netloc.lower() in ("", "localhost") and not u.path.startswith("//")  # `file:////hote/…` : UNC aussi
     if u.scheme.lower() in ("http", "https"):
         return "@" not in u.netloc and (u.hostname or "").lower() in HOTES_LOCAUX
     return False
