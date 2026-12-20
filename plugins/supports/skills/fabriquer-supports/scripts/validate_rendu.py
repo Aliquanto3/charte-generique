@@ -368,17 +368,24 @@ def preparer_polices():
   return "inconnue"
  # Fichier propre au skill, passé par FONTCONFIG_FILE aux enfants (fc-list, LibreOffice) : la configuration
  # de l'utilisateur (~/.config/fontconfig/fonts.conf) n'est jamais réécrite.
- conf = os.path.join(tempfile.gettempdir(), f"{charte.NOM}-fontconfig", "fonts.conf")
+ # Dossier de cache de l'utilisateur, pas le /tmp partagé : un autre compte ne peut ni y poser un lien
+ # symbolique ni s'approprier le dossier.
+ cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+ conf = os.path.join(cache, re.sub(r"[^\w.-]+", "-", charte.NOM) + "-fontconfig", "fonts.conf")
  attendu = _fonts_conf()
- os.environ["FONTCONFIG_FILE"] = conf
- if not os.path.exists(conf) or open(conf, encoding="utf-8").read() != attendu:
-  os.makedirs(os.path.dirname(conf), exist_ok=True)
-  with open(conf, "w", encoding="utf-8") as flux:
-   flux.write(attendu)
-  try:
-   subprocess.run(["fc-cache", "-f"], capture_output=True, timeout=120)
-  except (OSError, subprocess.TimeoutExpired):
-   pass
+ try:
+  if not os.path.exists(conf) or open(conf, encoding="utf-8").read() != attendu:
+   os.makedirs(os.path.dirname(conf), exist_ok=True)
+   with open(conf, "w", encoding="utf-8") as flux:
+    flux.write(attendu)
+   os.environ["FONTCONFIG_FILE"] = conf
+   try:
+    subprocess.run(["fc-cache", "-f"], capture_output=True, timeout=120)
+   except (OSError, subprocess.TimeoutExpired):
+    pass
+  os.environ["FONTCONFIG_FILE"] = conf
+ except OSError:  # cache non inscriptible : configuration en place, sans les polices de la charte
+  pass
  try:
   sortie = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout
  except (OSError, subprocess.TimeoutExpired):

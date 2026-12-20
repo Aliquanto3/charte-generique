@@ -47,7 +47,7 @@ def main(fichier, paquet_seul=False, rendu=False, planche=False):
    if ligne.startswith("WARN"):
     avertissements += 1
    if NON_EXECUTE.match(ligne):
-    non_executes.append(f"{libelle} : {ligne.split(':', 1)[1].strip()}")
+    non_executes.append(f"{libelle} : {ligne.split(':', 1)[-1].strip()}")
    if ligne.startswith(("WARN", "AVIS", "INFO", "PASS -", "planche :") + ((("FAIL", "  -", "Dupliquer", "Recopier"))
                    if resultat.returncode != 0 else ())):
     if ligne.startswith("PASS -") and "rendue" not in ligne and "slide(s)" not in ligne \
