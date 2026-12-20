@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import zlib
 
 from pptx import Presentation
 from pptx.oxml.ns import qn
@@ -174,7 +175,9 @@ def substitut(police):
 # « descente » (em) : débord du texte sous son cadre au rendu LibreOffice, au-delà de celui de Carlito, que la
 # tolérance du contrôle absorbe déjà. Étalonnage du 2026-12-20 (témoin rendu sous Windows, polices incorporées) :
 # le débord vaut la descente `hhea` de la police moins 0,20 em (Carlito 0,25 -> 0,05 ; Atkinson Hyperlegible et
-# Sora 0,29 -> 0,09 ; JetBrains Mono 0,30 -> 0,10 ; Georgia 0,22 -> 0,02 ; Arial 0,21 -> 0,01).
+# Sora 0,29 -> 0,09 ; JetBrains Mono 0,30 -> 0,10 ; Georgia 0,22 -> 0,02 ; Arial 0,21 -> 0,01). La tolérance du
+# contrôle absorbe déjà le débord de Carlito (table : 0,0) : on retient donc la descente `hhea` moins celle de
+# Carlito (0,25), soit 0,04 pour Atkinson Hyperlegible et Sora, 0,05 pour JetBrains Mono.
 DESCENTE_CARLITO = 0.25
 DESCENTE_PRUDENTE = 0.1  # em : dernier recours, police ni dans la table ni lisible dans le modèle
 MAGIES_POLICE = (b"\x00\x01\x00\x00", b"OTTO", b"true")
@@ -233,10 +236,10 @@ def polices_incorporees(chemin):
                     chemin_part = cible.lstrip("/") if cible.startswith("/") else "ppt/" + cible
                     try:
                         trouvees.setdefault(html.unescape(nom.group(1)).lower(), []).append(z.read(chemin_part))
-                    except KeyError:
+                    except (KeyError, zlib.error):  # partie absente ou flux deflate corrompu : police ignorée
                         continue
             return trouvees
-    except (OSError, KeyError, zipfile.BadZipFile):
+    except (OSError, KeyError, zipfile.BadZipFile, zlib.error):
         return {}
 
 
