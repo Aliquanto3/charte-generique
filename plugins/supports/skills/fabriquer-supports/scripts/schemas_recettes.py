@@ -7,13 +7,9 @@ import sys
 from composition import recettes as C
 from composition.commun import ecrire, svg
 from recettes import acteurs as A
-from recettes import propale as P
 
 LIBRE = (1280, 600)
 RECETTES = {
- "planning": (P.planning, P.CANEVAS),
- "planning_cascade": (P.planning_cascade, P.CANEVAS),
- "dispositif": (P.dispositif, P.CANEVAS),
  "acteurs_flux": (A.acteurs_flux, (1280, A.HAUTEUR)),
  "barres": (C.barres, LIBRE),
  "proportions": (C.proportions, LIBRE),

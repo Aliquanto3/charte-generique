@@ -149,6 +149,7 @@ def controler(chemin):
  if not francais:
   print(f"PASS - support non francais ({marqueurs} mots-outils), controle sans objet.")
   return 0
+ _dico()  # sans dictionnaire, la ligne « AVIS - non exécuté » sort même si aucun mot ne l'a consulté
  if not defauts:
   print("PASS - le francais porte ses accents.")
   return 0

@@ -20,6 +20,8 @@ import re
 import shutil
 import subprocess
 import sys
+
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")  # sorties des scripts enfants en UTF-8, y compris sous Windows
 import zipfile
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -203,7 +205,7 @@ def assembler(dossier_charte, modele, sortie, hote="claude", temoin=True):
     # Aide-mémoire des schémas : réécrit avec les couleurs de cette charte.
     aide = os.path.join(cible, "scripts", "aide_memoire.py")
     if os.path.exists(aide):
-        r = subprocess.run([sys.executable, aide], capture_output=True, text=True, env=dict(env, CONTRAT_CHARTE=os.path.join(cible, "contrat.json")))
+        r = subprocess.run([sys.executable, aide], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(env, CONTRAT_CHARTE=os.path.join(cible, "contrat.json")))
         if r.returncode:
             print("AVIS - aide-mémoire des schémas non régénéré :", (r.stderr or r.stdout).strip().splitlines()[-1:])
         os.remove(aide)
@@ -219,7 +221,7 @@ def assembler(dossier_charte, modele, sortie, hote="claude", temoin=True):
         os.makedirs(sortie, exist_ok=True)
         fichier_temoin = os.path.join(sortie, "temoin.pptx")
         r = subprocess.run([sys.executable, os.path.join(cible, "scripts", "atelier.py"), "construire",
-                            os.path.join(cible, "exemples", "plan-temoin.json"), "-o", fichier_temoin], capture_output=True, text=True, env=env)
+                            os.path.join(cible, "exemples", "plan-temoin.json"), "-o", fichier_temoin], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
         journal = (r.stdout + r.stderr).strip()
         ecrire(os.path.join(sortie, "temoin-journal.txt"), journal + "\n")
         verdict = [l.strip() for l in journal.splitlines() if re.search(r"contrôles? passent|LIVRAISON BLOQUÉE|PLAN REFUSÉ|CAPACITÉ DÉPASSÉE|ERREUR DU MOTEUR|NAVIGATEUR INDISPONIBLE|AVIS|non executee|FAIL|ÉCHEC", l)]

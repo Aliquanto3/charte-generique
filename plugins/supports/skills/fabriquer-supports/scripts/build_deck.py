@@ -309,7 +309,7 @@ def greffer_externe(prs, specification, journal):
  return cible
 
 
-VERTS_CHARTE = {charte.couleur("accent", diese=False), "ACCENT1"}
+ACCENTS_CHARTE = {charte.couleur("accent", diese=False), "ACCENT1"}
 
 
 def _normaliser_charte(slide, journal):
@@ -337,7 +337,7 @@ def _normaliser_charte(slide, journal):
     if srgb is None:
      continue
     s_ = srgb.find(qn("a:srgbClr")); sc = srgb.find(qn("a:schemeClr"))
-    vert = (s_ is not None and (s_.get("val") or "").upper() in VERTS_CHARTE) or \
+    vert = (s_ is not None and (s_.get("val") or "").upper() in ACCENTS_CHARTE) or \
      (sc is not None and (sc.get("val") or "").lower() == "accent1")
     if vert:
      run.font.color.rgb = RGBColor.from_string(charte.couleur("profond", diese=False))

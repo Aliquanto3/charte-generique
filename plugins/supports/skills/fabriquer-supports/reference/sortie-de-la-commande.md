@@ -15,7 +15,6 @@ Tous les messages de `scripts/atelier.py construire` et ce qu'ils demandent. `SK
 | `Les 9 contrôles passent : le fichier peut être livré.` | Verdict de réussite. Des lignes `AVIS` ou `WARN` peuvent l'accompagner : elles se recopient dans la réponse, elles ne se corrigent pas en boucle |
 | `skill : … \| version … \| N fichiers` | Première ligne de la commande : la version qui s'exécute. Le fichier produit, lui, ne porte aucune trace du skill |
 | `AVIS - logo …` | Logo absent ou à diffusion restreinte : le dire à l'utilisateur |
-| `dispositif : rôle « … » de N caractères` | Écrire le rôle seul, 34 caractères au plus, sans le nom de la personne |
 | `ERREUR DU MOTEUR : …` | La cause tient sur cette ligne, suivie d'un conseil quand elle est connue. Corriger le plan en conséquence ; la trace Python est dans le fichier indiqué |
 | `GABARIT RÉPÉTÉ` | Reprendre les slides concernées avec « Quelle forme pour quel contenu » ; ne pas contourner par `formes_assumees` |
 | `chapitre « … » : aucun CV` ou `aucune référence` | Écrire ces slides en pattern 10 ou 3 ; si la matière manque, la demander |

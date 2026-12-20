@@ -8,10 +8,7 @@ LIBRE = (1280, 600)
 
 def _catalogue():
  from composition import recettes as C
- from recettes import propale as P
  return {
-  "planning": (P.planning, P.CANEVAS), "planning_cascade": (P.planning_cascade, P.CANEVAS),
-  "dispositif": (P.dispositif, P.CANEVAS),
   "barres": (C.barres, LIBRE), "proportions": (C.proportions, LIBRE), "chiffres": (C.chiffres, LIBRE),
   "chaine_etapes": (C.chaine_etapes, LIBRE), "etapes_cartes": (C.etapes_cartes, LIBRE),
   "chevrons": (C.chevrons, LIBRE), "losanges": (C.losanges, LIBRE),
@@ -47,11 +44,6 @@ def resoudre(plan, dossier):
     raise ValueError(f"{ou} : recette `{nom}` inconnue ({', '.join(catalogue)})")
    fonction, canevas = catalogue[nom]
    arguments = dict(demande.get("arguments") or {})
-   import inspect
-   if demande.get("hauteur") and "hauteur" in inspect.signature(fonction).parameters and "hauteur" not in arguments:
-    from recettes import propale as P
-    if canevas == P.CANEVAS:
-     arguments["hauteur"] = P.ZONE["hauteur"] + demande["hauteur"] - P.CANEVAS[1]
    try:
     corps = fonction(**arguments)
    except (TypeError, KeyError) as err:

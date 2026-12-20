@@ -3,7 +3,7 @@ import base64
 
 from . import commun as _commun
 from .commun import (BLANC, ENCRE, GRIS_TEXTE, MARGE_HAUTE, POLICE, e, logo,
-     VIOLET, boite, fleche, picto, px_min, largeur_texte, replier)
+     MARQUE, boite, fleche, picto, px_min, largeur_texte, replier)
 
 import teintes
 
@@ -19,11 +19,11 @@ PLANCHER_PX = _commun.PLANCHER_PX
 _ch = _commun._charte
 PANNEAU = _ch.couleur("panneau")
 GRIS_SEC = _ch.couleur("gris_sec")
-VIOLET_MID = _ch.couleur("marque_mid")
-BLEU_PROFOND = _ch.couleur("profond")
-BLEU_MID = _ch.couleur("profond_mid")
-VERT_CHARTE = _ch.couleur("accent")
-VERT_SOMBRE = _ch.couleur("accent_sombre")
+MARQUE_MID = _ch.couleur("marque_mid")
+PROFOND = _ch.couleur("profond")
+PROFOND_MID = _ch.couleur("profond_mid")
+ACCENT_CHARTE = _ch.couleur("accent")
+ACCENT_SOMBRE = _ch.couleur("accent_sombre")
 BANDEAU_H = 40
 SEGMENTS_DEGRADE = 30
 
@@ -147,7 +147,7 @@ def texte_en_boite(x, y, w, h, lignes, taille=None, couleur=GRIS_TEXTE, gras=Fal
  return "\n".join(corps), hu
 
 
-def puces(x, y, items, taille=None, interligne=None, couleur=None, couleur_puce=VIOLET,
+def puces(x, y, items, taille=None, interligne=None, couleur=None, couleur_puce=MARQUE,
   largeur=400, espace=None, retrait=None, taille_puce=1.2):
  taille = px_min(taille or _plancher())
  interligne = interligne or round(taille * 1.4)
@@ -198,7 +198,7 @@ def grille_blocs(items, colonnes=3, x=None, y=None, largeur=None, hauteur=None,
 
  for rang, item in enumerate(items):
   titre, lignes = item[0], item[1]
-  accent = item[2] if len(item) > 2 else VIOLET
+  accent = item[2] if len(item) > 2 else MARQUE
   pictogramme = item[3] if len(item) > 3 else None
   bx = x + (rang % colonnes) * (largeur_bloc + gouttiere)
   by = y + (rang // colonnes) * (hauteur_bloc + gouttiere)
@@ -226,7 +226,7 @@ def grille_blocs(items, colonnes=3, x=None, y=None, largeur=None, hauteur=None,
 
 
 def liste_numerotee(items, colonnes=1, x=None, y=None, largeur=None,
-     hauteur=None, accent=VIOLET):
+     hauteur=None, accent=MARQUE):
  x = ZONE["x"] if x is None else x
  y = MARGE_HAUTE + 24 if y is None else y
  largeur = ZONE["largeur"] if largeur is None else largeur
@@ -255,7 +255,7 @@ def liste_numerotee(items, colonnes=1, x=None, y=None, largeur=None,
 
 
 def opposition(gauche, droite, x=40, y=None, largeur=1200, hauteur=440,
-   couleur_gauche=VIOLET, couleur_droite=_ch.couleur("oppose")):
+   couleur_gauche=MARQUE, couleur_droite=_ch.couleur("oppose")):
  y = MARGE_HAUTE + 20 if y is None else y
  largeur_colonne = (largeur - 40) / 2
  t_titre = px_min(19)
@@ -288,7 +288,7 @@ def opposition(gauche, droite, x=40, y=None, largeur=1200, hauteur=440,
 
 
 def chaine_etapes(etapes, x=40, y=None, largeur=1200, hauteur=110,
-    accent=VIOLET):
+    accent=MARQUE):
  y = MARGE_HAUTE + 40 if y is None else y
  nombre = len(etapes)
  fleche_largeur = 34
@@ -308,7 +308,7 @@ def chaine_etapes(etapes, x=40, y=None, largeur=1200, hauteur=110,
 
 
 def barres(series, x=40, y=None, largeur=1000, hauteur=380, unite="",
-  accent=VIOLET):
+  accent=MARQUE):
  valeurs = [v for _, v in series]
  if any(v < 0 for v in valeurs):
   raise ValueError(f"barres : valeur negative dans {valeurs} — une barre ne se dessine pas en negatif")
@@ -338,7 +338,7 @@ def barres(series, x=40, y=None, largeur=1000, hauteur=380, unite="",
  return "\n".join(corps)
 
 
-def proportions(parts, x=40, y=None, rayon=70, ecart=300, accent=VIOLET):
+def proportions(parts, x=40, y=None, rayon=70, ecart=300, accent=MARQUE):
  y = MARGE_HAUTE + 60 if y is None else y
  circonference = 2 * 3.14159 * (rayon - 11)
  corps = []
@@ -356,13 +356,13 @@ def proportions(parts, x=40, y=None, rayon=70, ecart=300, accent=VIOLET):
    f'{circonference:.1f}" transform="rotate(-90 {cx} {cy})"/>')
   corps.append(_texte(cx, cy + 8, f"{pourcentage} %", 22, ENCRE, True,
        "middle"))
-  corps.append(_texte(cx, cy + rayon + 34, libelle, px_min(14.5), VIOLET, True,
+  corps.append(_texte(cx, cy + rayon + 34, libelle, px_min(14.5), MARQUE, True,
        "middle"))
   corps.extend(_lignes(cx, cy + rayon + 58, lignes, ancre="middle"))
  return "\n".join(corps)
 
 
-def chiffres(items, x=None, y=None, largeur=None, hauteur=300, accent=VERT_SOMBRE,
+def chiffres(items, x=None, y=None, largeur=None, hauteur=300, accent=ACCENT_SOMBRE,
    sur_panneau=True, taille_valeur=44):
  x = ZONE["x"] if x is None else x
  y = MARGE_HAUTE + 90 if y is None else y
@@ -465,9 +465,9 @@ def _degrade(x, y, w, h, arrets, arrondi=False):
 
 
 DEGRADES = {
- "violet_vert": [VIOLET, VIOLET_MID, VERT_SOMBRE],
- "vert_violet": [VERT_CHARTE, VIOLET, BLEU_PROFOND],
- "violet_bleu": [VIOLET, BLEU_MID, BLEU_PROFOND],
+ "violet_vert": [MARQUE, MARQUE_MID, ACCENT_SOMBRE],
+ "vert_violet": [ACCENT_CHARTE, MARQUE, PROFOND],
+ "violet_bleu": [MARQUE, PROFOND_MID, PROFOND],
 }
 
 
@@ -488,7 +488,7 @@ def bandeau(texte, x=None, y=None, largeur=None, numero=None,
   corps.append(f'<circle cx="{x + 24}" cy="{y + BANDEAU_H / 2}" r="13" '
      f'fill="{BLANC}"/>')
   corps.append(_texte(x + 24, y + BANDEAU_H / 2 + 6, str(numero), 18,
-       VIOLET, True, "middle"))
+       MARQUE, True, "middle"))
   tx = x + 50
  corps.append(_texte(tx, y + BANDEAU_H / 2 + 6, texte, 18, BLANC, True))
  return "\n".join(corps)
@@ -499,7 +499,7 @@ def panneau(x, y, w, h):
    f'rx="14" fill="{PANNEAU}"/>')
 
 
-def carte(x, y, w, h, titre, lignes=(), pictogramme=None, accent=VIOLET,
+def carte(x, y, w, h, titre, lignes=(), pictogramme=None, accent=MARQUE,
   taille_titre=21, taille_corps=None, ancrage="centre", puces_natives=False):
  corps = [f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" '
    f'rx="10" fill="{BLANC}"/>',
@@ -545,7 +545,7 @@ def grille_cartes(items, colonnes=2, x=None, y=None, largeur=None, hauteur=380,
  lh = (hauteur - gouttiere * (rangees - 1)) / rangees
  for rang, item in enumerate(items):
   pic = item[2] if len(item) > 2 else None
-  acc = item[3] if len(item) > 3 else VIOLET
+  acc = item[3] if len(item) > 3 else MARQUE
   corps.append(carte(x + (rang % colonnes) * (lw + gouttiere),
       y + (rang // colonnes) * (lh + gouttiere),
       lw, lh, item[0], item[1], pic, acc))
@@ -553,7 +553,7 @@ def grille_cartes(items, colonnes=2, x=None, y=None, largeur=None, hauteur=380,
 
 
 def duo_cartes(gauche, droite, x=None, y=None, largeur=None, hauteur=340,
-   couleur_gauche=VIOLET, couleur_droite=_ch.couleur("oppose")):
+   couleur_gauche=MARQUE, couleur_droite=_ch.couleur("oppose")):
  x = ZONE["x"] if x is None else x
  y = MARGE_HAUTE + 90 if y is None else y
  largeur = ZONE["largeur"] if largeur is None else largeur
@@ -593,7 +593,7 @@ def duo_cartes(gauche, droite, x=None, y=None, largeur=None, hauteur=340,
 
 
 def etapes_cartes(items, colonnes=2, x=None, y=None, largeur=None, hauteur=300,
-    accent=VIOLET):
+    accent=MARQUE):
  x = ZONE["x"] if x is None else x
  y = MARGE_HAUTE + 90 if y is None else y
  largeur = ZONE["largeur"] if largeur is None else largeur
@@ -640,7 +640,7 @@ def chevrons(items, x=None, y=None, largeur=None, hauteur=52, ecart=10,
  return "\n".join(corps)
 
 
-def losanges(items, x=None, y=None, largeur=None, cote=180, accent=VIOLET):
+def losanges(items, x=None, y=None, largeur=None, cote=180, accent=MARQUE):
  x = ZONE["x"] if x is None else x
  y = MARGE_HAUTE + 90 if y is None else y
  largeur = ZONE["largeur"] if largeur is None else largeur
@@ -664,12 +664,12 @@ def losanges(items, x=None, y=None, largeur=None, cote=180, accent=VIOLET):
 
 
 
-ROUGE_SOMBRE = "#B3261E"  # jeton `clair.erreur` de la charte générique, figé
-AMBRE_FONCE = teintes.teinte("oppose")
+ALERTE = teintes.teinte("alerte")
+OPPOSE = teintes.teinte("oppose")
 STATUTS = {
  "oui": (teintes.teinte("accent_sombre"), BLANC, "\u2713"),
- "non": (ROUGE_SOMBRE, BLANC, "\u2715"),
- "partiel": (AMBRE_FONCE, BLANC, "!"),
+ "non": (ALERTE, BLANC, "\u2715"),
+ "partiel": (OPPOSE, BLANC, "!"),
  "": (None, None, ""),
 }
 LIBELLES_STATUTS = {"oui": "couvert", "partiel": "partiel", "non": "non couvert"}
@@ -739,14 +739,14 @@ def matrice_cases(lignes, colonnes, en_tete_lignes="Cas d'usage", x=None, y=None
  hl = (hauteur - h_entete - h_take - h_leg
   - gouttiere * (len(lignes) + (1 if takeaway else 0))) / len(lignes)
  corps = [corps_avert] if corps_avert else []
- corps.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{lg:.0f}" height="{h_entete:.0f}" rx="6" fill="{BLEU_PROFOND}"/>')
+ corps.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{lg:.0f}" height="{h_entete:.0f}" rx="6" fill="{PROFOND}"/>')
  corps.append(_bloc(x + 16, 0, [en_tete_lignes.upper()], t_ent, t_ent * 1.2, BLANC, gras=True,
      largeur=lg - 32, centre_vertical=y + h_entete / 2))
  for j, col in enumerate(colonnes):
   libelle, pic = (col, None) if isinstance(col, str) else (col[0], col[1] if len(col) > 1 else None)
   cx = x + lg + gouttiere + j * (lc + gouttiere)
   corps.append(f'<rect x="{cx:.0f}" y="{y:.0f}" width="{lc:.0f}" height="{h_entete:.0f}" rx="6" '
-     f'fill="{VIOLET}" data-degrade="{VIOLET.lstrip("#")},{VIOLET_MID.lstrip("#")},{BLEU_PROFOND.lstrip("#")}" data-angle="0"/>')
+     f'fill="{MARQUE}" data-degrade="{MARQUE.lstrip("#")},{MARQUE_MID.lstrip("#")},{PROFOND.lstrip("#")}" data-angle="0"/>')
   corps.append(_bloc(cx + 16, 0, [libelle], t_ent, t_ent * 1.2, BLANC, gras=True,
       largeur=lc - (60 if pic is not None else 32), centre_vertical=y + h_entete / 2))
   if pic is not None:
@@ -758,24 +758,24 @@ def matrice_cases(lignes, colonnes, en_tete_lignes="Cas d'usage", x=None, y=None
   corps.append(_bloc(x + 16, 0, [libelle], taille, taille * 1.3,
       ENCRE, gras=True, largeur=lg - 60, centre_vertical=cy + hl / 2))
   corps.append(f'<polygon points="{x + lg - 24:.0f},{cy + hl / 2 - 8:.0f} {x + lg - 8:.0f},{cy + hl / 2:.0f} '
-     f'{x + lg - 24:.0f},{cy + hl / 2 + 8:.0f}" fill="{VIOLET}"/>')
+     f'{x + lg - 24:.0f},{cy + hl / 2 + 8:.0f}" fill="{MARQUE}"/>')
   for j in range(len(colonnes)):
    cell = cellules[j] if j < len(cellules) else ""
    statut, texte = (cell if isinstance(cell, tuple) else ("", cell))
    cx = x + lg + gouttiere + j * (lc + gouttiere)
    corps.append(f'<rect x="{cx:.0f}" y="{cy:.0f}" width="{lc:.0f}" height="{hl:.0f}" rx="4" '
       f'fill="{BLANC}" stroke="{GRIS_FILET}" stroke-width="1.2"/>')
-   corps.append(f'<rect x="{cx:.0f}" y="{cy:.0f}" width="4" height="{hl:.0f}" fill="{VIOLET}"/>')
+   corps.append(f'<rect x="{cx:.0f}" y="{cy:.0f}" width="4" height="{hl:.0f}" fill="{MARQUE}"/>')
    corps.append(_pastille_statut(cx + 12, cy + hl / 2 - 9, statut))
    tx = cx + (40 if statut else 14)
    corps.append(_bloc(tx, 0, [texte], taille, taille * 1.3,
        GRIS_TEXTE, largeur=lc - (tx - cx) - 10, centre_vertical=cy + hl / 2))
   cy += hl + gouttiere
  if takeaway:
-  corps.append(f'<rect x="{x:.0f}" y="{cy:.0f}" width="{largeur:.0f}" height="{h_take:.0f}" rx="6" fill="{BLEU_PROFOND}"/>')
+  corps.append(f'<rect x="{x:.0f}" y="{cy:.0f}" width="{largeur:.0f}" height="{h_take:.0f}" rx="6" fill="{PROFOND}"/>')
   t_lib = max(15, _commun.PLANCHER_PX)
   l_lib = largeur_texte(libelle_takeaway, t_lib, True) + 24
-  corps.append(_texte(x + 18, cy + 15 + taille * 1.1, libelle_takeaway, t_lib, VERT_CHARTE, True))
+  corps.append(_texte(x + 18, cy + 15 + taille * 1.1, libelle_takeaway, t_lib, ACCENT_CHARTE, True))
   corps.append(_bloc(x + 18 + l_lib, cy + 15 + taille * 1.1, [takeaway], taille, taille * 1.3, BLANC,
       largeur=largeur - 38 - l_lib))
   cy += h_take + gouttiere
@@ -811,7 +811,7 @@ def matrice_en_tetes_degrade(en_tetes, lignes, x=None, y=None, largeur=None,
  lc = (largeur - lg) / n_col
  def _couleur(liste, k, n):
   if not liste:
-   return VIOLET, VIOLET
+   return MARQUE, MARQUE
   deb = liste[k % len(liste)]
   fin = liste[min(k + 1, len(liste) - 1)] if len(liste) > 1 and n > 1 else deb
   return deb, fin
@@ -835,14 +835,14 @@ def matrice_en_tetes_degrade(en_tetes, lignes, x=None, y=None, largeur=None,
  hl = max(taille * 1.3 * 3 + 20, 60)
  cy = y + h_entete + 10
  for lib, cellules in lignes:
-  corps.append(_bloc(x + lg / 2, 0, [lib], taille + 1, taille * 1.3, VIOLET,
+  corps.append(_bloc(x + lg / 2, 0, [lib], taille + 1, taille * 1.3, MARQUE,
       ancre="middle", gras=True, largeur=lg - 10, centre_vertical=cy + hl / 2))
   for j in range(n_col):
    t = cellules[j] if j < len(cellules) else ""
    corps.append(_bloc(x + lg + lc * j + lc / 2, 0, [t], taille, taille * 1.3,
        ENCRE, ancre="middle", largeur=lc - 24, centre_vertical=cy + hl / 2))
   cy += hl
-  corps.append(f'<path d="M {x:.0f} {cy:.0f} L {x + largeur:.0f} {cy:.0f}" stroke="{VIOLET}" '
+  corps.append(f'<path d="M {x:.0f} {cy:.0f} L {x + largeur:.0f} {cy:.0f}" stroke="{MARQUE}" '
      f'stroke-width="1" stroke-dasharray="2,3"/>')
  if bande:
   cy += 12; hb = 46; bx = x + lg
@@ -909,7 +909,7 @@ def panneau_fond_perdu(cote, largeur_panneau, titre, lignes=(), degrade="violet_
   px, py, pw, ph = 0, H - largeur_panneau, W, largeur_panneau
  else:
   raise ValueError(f"panneau_fond_perdu : cote {cote!r} inconnu")
- corps = [f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="{VIOLET}" '
+ corps = [f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="{MARQUE}" '
    f'data-degrade="{",".join(arrets)}" data-angle="{90 if cote == "bas" else 20}" data-cadre="canevas"/>']
  marge = 36
  t_titre, t_acc, t_corps = 26, px_min(19), max(_commun.PLANCHER_PX, 15)
@@ -920,7 +920,7 @@ def panneau_fond_perdu(cote, largeur_panneau, titre, lignes=(), degrade="violet_
  yc = ty + t_titre + len(titre_l) * t_titre * 1.25 + 14
  if accroche:
   acc_l = _replier(accroche, largeur, t_acc, True)
-  corps.append(_bloc(px + marge, yc + t_acc, [accroche], t_acc, t_acc * 1.3, VERT_CHARTE, gras=True, largeur=largeur))
+  corps.append(_bloc(px + marge, yc + t_acc, [accroche], t_acc, t_acc * 1.3, ACCENT_CHARTE, gras=True, largeur=largeur))
   yc += t_acc + len(acc_l) * t_acc * 1.3 + 14
  if lignes:
   lignes = list(lignes)
@@ -964,7 +964,7 @@ def citation(texte, auteur=None, x=None, y=None, largeur=None, taille=30, sur_fo
  corps.append(picto(111, x, y, 44))
  corps.append(_bloc(x, y + 90, [texte], taille, taille * 1.3, ENCRE, gras=True, largeur=largeur))
  if auteur:
-  corps.append(_texte(x, y + 90 + len(lignes_) * taille * 1.3 + 14, auteur, px_min(15), VIOLET, True))
+  corps.append(_texte(x, y + 90 + len(lignes_) * taille * 1.3 + 14, auteur, px_min(15), MARQUE, True))
  return "\n".join(corps)
 
 

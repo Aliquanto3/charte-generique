@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import teintes
-from composition.commun import VIOLET, boite, fleche, largeur_texte, legende, polyligne, px_min, replier
+from composition.commun import MARQUE, boite, fleche, largeur_texte, legende, polyligne, px_min, replier
 from langue import t as traduire
 
 GRIS = teintes.teinte("encre+34")
@@ -39,7 +39,7 @@ def acteurs_flux(acteurs, flux, legendes=None):
    erreurs.append(f"acteur `{place}` (« {str(a['nom'])[:30]} ») : texte trop long pour sa boîte, {lignes_max} lignes "
       f"d'environ {int((w - 28) / 8.6)} caractères au plus, titre compris sur une ligne")
    continue
-  c.append(boite(x, y, w, h, str(a["nom"]), [str(l) for l in a.get("lignes", ())], accent=VIOLET,
+  c.append(boite(x, y, w, h, str(a["nom"]), [str(l) for l in a.get("lignes", ())], accent=MARQUE,
      fond=FOND_CENTRE if place == "centre" else "#FFFFFF"))
  cx, cy = X["centre"][0] + X["centre"][1] / 2, Y["centre"][0] + Y["centre"][1] / 2
  taille_lib = px_min(12.5)
@@ -64,7 +64,7 @@ def acteurs_flux(acteurs, flux, legendes=None):
    continue
   autre = next(iter(paire - {"centre"})) if "centre" in paire else None
   for k, f in enumerate(fs):
-   style, couleur = ("tirets", GRIS) if f.get("nature") == "suivi" else ("plein", VIOLET)
+   style, couleur = ("tirets", GRIS) if f.get("nature") == "suivi" else ("plein", MARQUE)
    decal = 0 if len(fs) == 1 else (-22 if k == 0 else 22)
    label = str(f["label"])
    long_lib = largeur_texte(label, taille_lib, True)
@@ -103,5 +103,5 @@ def acteurs_flux(acteurs, flux, legendes=None):
   if "bas" in acteurs and occupe > X["bas"][0] - 34 - 14:
    raise ValueError(f"légendes trop longues ({occupe:.0f} px pour {X['bas'][0] - 48}) : elles touchent l'acteur du bas. "
        "Les écrire en 40 caractères au total (« Flux principal », « Suivi et information »)")
-  c.append(legende(34, Y["bas"][0] + Y["bas"][1] - 4, [("plein", VIOLET, legendes[0]), ("tirets", GRIS, legendes[1])]))
+  c.append(legende(34, Y["bas"][0] + Y["bas"][1] - 4, [("plein", MARQUE, legendes[0]), ("tirets", GRIS, legendes[1])]))
  return "\n".join(c)

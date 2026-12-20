@@ -62,10 +62,23 @@ def test_teinte_role_inconnu():
         _teintes().teinte("inexistant", palette={"marque": "1D5BC2"})
 
 
-def test_completer_defauts_tires_des_jetons():
-    p = _teintes().completer({"marque": "1D5BC2"})
-    assert (p["gris_sec"], p["panneau"], p["oppose"]) == ("4F5A68", "F6F8FB", "9A4A00")
-    assert p["accent"] == "1D5BC2"
+@pytest.mark.parametrize("marque, accent", [("1D5BC2", "E0B54A"), ("808080", "808080"), ("C00000", "FFC000"), ("FFFF00", "FFFF00")])
+def test_completer_roles_derives_lisibles(marque, accent):
+    """Les rôles absents du contrat sont tirés de la marque, et lisibles sur le fond où les gabarits les posent."""
+    t = _teintes()
+    p = t.completer({"marque": marque, "accent": accent})
+    c = lambda a, b: t.contraste(t.rgb(a) if isinstance(a, str) else a, t.rgb(b) if isinstance(b, str) else b)
+    assert c(p["gris_sec"], p["panneau"]) >= 4.5
+    for role in ("oppose", "alerte", "accent_sombre"):
+        assert c(p[role], "FFFFFF") >= 4.5, role
+        assert c(p[role], t.melange(p[role], "blanc", 90)) >= 4.5, role
+    assert t.luminance(t.rgb(p["panneau"])) > 0.85
+
+
+def test_completer_garde_les_roles_du_contrat():
+    p = _teintes().completer({"marque": "1D5BC2", "gris_sec": "4f5a68", "oppose": "9A4A00"})
+    assert (p["gris_sec"], p["oppose"], p["accent"]) == ("4F5A68", "9A4A00", "1D5BC2")
+    assert _teintes().completer({"marque": "1D5BC2"})["panneau"] != _teintes().completer({"marque": "C00000"})["panneau"]
 
 
 def test_remplir_css():
@@ -130,7 +143,11 @@ def test_analyser_puis_importer_le_moteur(tmp_path):
                "recettes.acteurs", "recettes_plan", "verifier"]
     code = ("import sys, teintes, gabarits\n"
             f"for m in {modules!r}: __import__(m)\n"
-            "print(gabarits.VIOLET, teintes.teinte('marque+30'))\n")
+            "import recettes_plan, atelier\n"
+            "assert 'planning' not in recettes_plan._catalogue() and 'barres' in recettes_plan._catalogue()\n"
+            "refus = atelier.controler_plan({'titre': 'x', 'genre': 'propale', 'chapitres': []})\n"
+            "assert refus and 'hors périmètre' in refus[0], refus\n"
+            "print(gabarits.MARQUE, teintes.teinte('marque+30'))\n")
     r = lancer("-c", code, cwd=SCRIPTS, env=env)
     assert r.returncode == 0, r.stderr[-1500:]
     assert r.stdout.split() == ["#1D5BC2", "#618CD4"]

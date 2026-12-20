@@ -161,7 +161,7 @@ def substitut(police):
     """Police installée qui tiendra lieu de `police` au rendu de contrôle ; None si elle est installée elle-même."""
     import subprocess
     try:
-        familles = {f.strip().lower() for ligne in subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, timeout=30).stdout.splitlines()
+        familles = {f.strip().lower() for ligne in subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout.splitlines()
                     for f in ligne.split(",")}
     except Exception:
         return "Carlito"

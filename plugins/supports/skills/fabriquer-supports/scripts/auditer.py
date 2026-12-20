@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import sys
 
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")  # sorties des scripts enfants en UTF-8, y compris sous Windows
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 from positions import annoter
@@ -83,7 +85,7 @@ def porte(copie, constats, non_verifie):
  amorces = set()
  for script, rubrique, sens in PORTE:
   commande = [sys.executable, os.path.join(ICI, script), copie] + (["--planche"] if script == "validate_rendu.py" else [])
-  r = subprocess.run(commande, capture_output=True, text=True)
+  r = subprocess.run(commande, capture_output=True, text=True, encoding="utf-8", errors="replace")
   if r.returncode not in (0, 1):
    non_verifie.append(f"{sens.split(' :')[0]} : le contrôle n'a pas pu tourner ({(r.stderr.strip().splitlines() or ['erreur'])[-1][:120]})")
    continue

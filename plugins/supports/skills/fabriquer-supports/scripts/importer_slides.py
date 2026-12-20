@@ -208,7 +208,7 @@ def _dossier_inscriptible():
   try:
    os.makedirs(base, exist_ok=True)
    temoin = os.path.join(base, ".ecriture")
-   with open(temoin, "w") as flux:
+   with open(temoin, "w", encoding="utf-8") as flux:
     flux.write("ok")
    os.remove(temoin)
    return base

@@ -2,7 +2,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from composition.commun import (GRIS_TEXTE, POLICE, VIOLET,
+from composition.commun import (GRIS_TEXTE, POLICE, MARQUE,
         ZONE_CLIENT, ZONE_CSP, ZONE_US,
         boite, ecrire, fleche, legende, svg, zone)
 
@@ -35,7 +35,7 @@ def construire():
  corps.append(boite(724, 384, 202, 56, "Registre des agents",
      ["source de vérité"], accent=ZONE_CSP["trait"], taille=12))
 
- corps.append(fleche(594, 156, 694, 156, "plein", VIOLET, "prompts"))
+ corps.append(fleche(594, 156, 694, 156, "plein", MARQUE, "prompts"))
  corps.append(fleche(594, 244, 694, 232, "tirets", ZONE_US["trait"], "politique",
       dy=-12))
  corps.append(fleche(824, 262, 824, 314, "points", ZONE_CSP["trait"]))
@@ -43,7 +43,7 @@ def construire():
       dy=-14))
 
  corps.append(legende(34, 512, [
-  ("plein", VIOLET, "Donnée métier"),
+  ("plein", MARQUE, "Donnée métier"),
   ("tirets", ZONE_US["trait"], "Politique et télémétrie"),
   ("points", ZONE_CSP["trait"], "Journaux"),
   ("pastille", ZONE_CLIENT, "Sous contrôle client"),

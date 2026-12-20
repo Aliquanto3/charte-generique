@@ -26,6 +26,8 @@ import pathlib
 import re
 import subprocess
 import sys
+
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")  # sorties des scripts enfants en UTF-8, y compris sous Windows
 import unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -169,7 +171,8 @@ def controler_plan(plan):
  if not charte.COMMERCIAL:
   formes = demandes_commerciales(plan)
   if formes:
-   return [f"ce skill ne produit pas de slides commerciales (proposition, chiffrage, CV, référence de mission) : retirer {', '.join(formes)}. "
+   return [f"hors périmètre de ce moteur : il ne produit pas de slides commerciales (proposition, chiffrage, CV, référence de mission). "
+     f"Retirer {', '.join(formes)}. "
      "Les autres formes restent disponibles : `python scripts/atelier.py gabarits` en donne la liste"]
  if plan.get("langue") not in (None, "fr", "en"):
   refus.append(f"`langue` : « {plan.get('langue')} » n'est pas géré. Écrire \"fr\" (défaut) ou \"en\" ; les textes du plan s'écrivent dans cette langue")
@@ -385,7 +388,7 @@ CAUSES_CONNUES = (
 
 def lancer(commande, etiquette, dossier_trace=None):
  print(f"\n== {etiquette} ==")
- r = subprocess.run(commande, capture_output=True, text=True)
+ r = subprocess.run(commande, capture_output=True, text=True, encoding="utf-8", errors="replace")
  sortie = (r.stdout + r.stderr).strip()
  if r.returncode and "Traceback (most recent call last)" in sortie:
   avant, _, trace = sortie.partition("Traceback (most recent call last)")
@@ -592,7 +595,7 @@ def construire(chemin_plan, sortie):
   except ValueError as err:
    sys.exit(f"PLAN REFUSÉ\n  - {err}")
   s["texte_large"] = True
- constructeur = "build_propale" if est_propale(plan) else "build_deck"
+ constructeur = "build_deck"  # les plans commerciaux sont refusés plus haut (controler_plan)
  plan_base, deck_base = os.path.join(travail, "plan-base.json"), os.path.join(travail, "base.pptx")
  with open(plan_base, "w", encoding="utf-8") as flux:
   json.dump(json.loads(json.dumps(base), object_hook=lambda d: {k: v for k, v in d.items() if k != "_gabarit"}), flux, ensure_ascii=False, indent=1)
@@ -682,7 +685,7 @@ def construire(chemin_plan, sortie):
   sys.exit("CAPACITÉ DÉPASSÉE (estimation) sur un pattern dense ou un chiffrage. Réécrire plus court, ne pas réduire la police.\n  - " + "\n  - ".join(refus))
 
  print("\n== moteur : contrôles de livraison ==")
- r = subprocess.run([sys.executable, generer, "verifier", sortie, "--rendu", "--planche"], capture_output=True, text=True)
+ r = subprocess.run([sys.executable, generer, "verifier", sortie, "--rendu", "--planche"], capture_output=True, text=True, encoding="utf-8", errors="replace")
  journal = (r.stdout + r.stderr).strip()
  print(accentuer_verdict(journal))
  code = r.returncode

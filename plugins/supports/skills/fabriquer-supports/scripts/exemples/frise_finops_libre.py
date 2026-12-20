@@ -9,18 +9,18 @@ LARGEUR, HAUTEUR = 1280, 500
 AXE = 250
 X0, XN = 110, 1170
 
-ROUGE_SOMBRE = "#B3261E"  # jeton `clair.erreur` de la charte générique, figé
-VERT_SOMBRE = teintes.teinte("accent-52")
+ALERTE = teintes.teinte("alerte")
+ACCENT_SOMBRE = teintes.teinte("accent-52")
 
 JALONS = [
  (0.0, "Déc. 2025", "DÉPLOIEMENT", ["Claude Code ouvert à des", "milliers d'ingénieurs"],
  GRIS_TEXTE, "haut"),
  (4.0, "Avr. 2026", "DÉRIVE", ["Budget IA de l'année", "épuisé en quatre mois"],
- ROUGE_SOMBRE, "bas"),
+ ALERTE, "bas"),
  (5.7, "1er juin 2026", "DÉRIVE", ["L'unité de facturation", "passe au token"],
- ROUGE_SOMBRE, "haut"),
+ ALERTE, "haut"),
  (6.7, "30 juin 2026", "REPRISE", ["Sortie de l'outil,", "plafonds par personne"],
- VERT_SOMBRE, "bas"),
+ ACCENT_SOMBRE, "bas"),
 ]
 ETENDUE = 7.0
 

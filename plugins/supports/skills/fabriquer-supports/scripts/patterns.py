@@ -11,7 +11,7 @@ from langue import t as traduire
 import teintes
 
 PX = 9525
-VIOLET = teintes.rvb("marque")
+MARQUE = teintes.rvb("marque")
 POLICES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "polices")
 
 DENSES = {
@@ -252,7 +252,7 @@ def _reecrire(forme, taille_pt):
    run.font.size = Pt(taille_pt)
    if gras:
     run.font.bold = True
-    run.font.color.rgb = VIOLET
+    run.font.color.rgb = MARQUE
   if rang:
    para.space_before = Pt(ESPACE_AVANT)
    hauteur += ESPACE_AVANT * 96 / 72

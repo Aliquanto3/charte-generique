@@ -34,12 +34,26 @@ def contraste(a, b):
  return (la + 0.05) / (lb + 0.05)
 
 
-def assombrir_jusqu_a(couleur, seuil=4.5, fond=BLANC):
+def assombrir_jusqu_a(couleur, seuil=4.5, fond=BLANC, teinte_propre=None):
+ """Assombrit `couleur` jusqu'au `seuil` de contraste contre `fond` et, si `teinte_propre` est donné,
+ contre sa propre teinte claire (`role+teinte_propre`), fond sur lequel les gabarits la posent aussi."""
+ fond = rgb(fond) if isinstance(fond, str) else fond
  for pct in range(0, 101, 2):
   c = melange(couleur, "noir", pct)
-  if contraste(c, fond) >= seuil:
+  fonds = [fond] + ([melange(c, "blanc", teinte_propre)] if teinte_propre else [])
+  if min(contraste(c, f) for f in fonds) >= seuil:
    return c
  return NOIR
+
+
+def _tsl(base, teinte=None, saturation=None, clarte=None):
+ """Couleur dérivée de `base` en teinte, saturation, clarté (chaque valeur entre 0 et 1, None la garde)."""
+ import colorsys
+ h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in (rgb(base) if isinstance(base, str) else base)))
+ h = h if teinte is None else teinte % 1
+ s = s if saturation is None else saturation
+ l = l if clarte is None else clarte
+ return tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
 
 
 def completer(palette):
@@ -53,17 +67,25 @@ def completer(palette):
  poser("marque_clair", melange(p["marque"], "blanc", 92))
  poser("profond", melange(p["marque"], "noir", 45))
  poser("profond_mid", melange(p["profond"], "blanc", 5))
- poser("accent_sombre", assombrir_jusqu_a(rgb(p["accent"])))
+ poser("accent_sombre", assombrir_jusqu_a(rgb(p["accent"]), teinte_propre=90))
  poser("encre", melange(p["profond"], "noir", 55))
  poser("gris_texte", melange(p["encre"], "blanc", 22))
- # Valeurs par défaut figées depuis les jetons de la charte générique (thème clair) :
- # gris_sec = texte-attenue, panneau = fond, oppose = alerte-texte.
- poser("gris_sec", "4F5A68")
- poser("panneau", "F6F8FB")
+ # Rôles dérivés du contrat quand il ne les donne pas : panneau = fond très clair teinté de la marque ;
+ # gris_sec = gris teinté de la marque, lisible (4,5:1) sur ce panneau ; oppose = teinte complémentaire
+ # de la marque, lisible sur le blanc et sur sa propre teinte claire.
+ import colorsys
+ poser("panneau", melange(p["marque"], "blanc", 96))
+ teinte_marque, _, saturation_marque = colorsys.rgb_to_hls(*(v / 255 for v in rgb(p["marque"])))
+ if saturation_marque < 0.1:  # marque grise : l'accent donne la teinte, sinon un orangé
+  teinte_accent, _, saturation_accent = colorsys.rgb_to_hls(*(v / 255 for v in rgb(p["accent"])))
+  teinte_marque = teinte_accent if saturation_accent >= 0.1 else 30 / 360 + 0.5
+ poser("gris_sec", assombrir_jusqu_a(_tsl(p["marque"], saturation=min(0.12, saturation_marque), clarte=0.42), fond=p["panneau"]))
  poser("filet", melange(p["profond"], "blanc", 83))
  poser("fond_doux", melange(p["profond"], "blanc", 95))
  poser("ligne_tableau", melange(p["accent"], "blanc", 78))
- poser("oppose", "9A4A00")
+ # alerte (statut « non couvert », dérive) : rouge lisible sur le blanc et sur sa teinte claire, sauf rôle donné par le contrat.
+ poser("alerte", assombrir_jusqu_a(_tsl(p["marque"], teinte=0, saturation=0.7, clarte=0.42), teinte_propre=90))
+ poser("oppose", assombrir_jusqu_a(_tsl(p["marque"], teinte=teinte_marque + 0.5, saturation=0.85, clarte=0.42), teinte_propre=90))
  return p
 
 

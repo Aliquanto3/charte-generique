@@ -24,7 +24,9 @@ CONTRAT = _charger()
 RACINE_CHARTE = CONTRAT["_racine"]
 NOM = CONTRAT["nom"]
 ORGANISATION = CONTRAT.get("organisation", NOM)
-COMMERCIAL = CONTRAT.get("modules", {}).get("commercial", True)
+# Le module commercial (proposition, chiffrage, CV, référence) n'est pas livré avec ce moteur :
+# un contrat qui le demanderait est refusé par la commande, jamais construit à moitié.
+COMMERCIAL = False
 
 
 def chemin(relatif):

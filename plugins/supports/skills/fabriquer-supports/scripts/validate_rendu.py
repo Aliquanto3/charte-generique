@@ -345,6 +345,9 @@ def _fonts_conf():
  import charte
  lignes = ['<?xml version="1.0"?>', '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">', "<fontconfig>",
    f"  <!-- Ecrit par {charte.NOM}/validate_rendu.py -->"]
+ # Configuration du système (et, par elle, celle de l'utilisateur) d'abord : ce fichier s'y ajoute sans la remplacer.
+ for systeme in ("/etc/fonts/fonts.conf", "/opt/homebrew/etc/fonts/fonts.conf", "/usr/local/etc/fonts/fonts.conf"):
+  lignes.append(f'  <include ignore_missing="yes">{systeme}</include>')
  if charte.DOSSIER_POLICES and os.path.isdir(charte.DOSSIER_POLICES):
   lignes.append(f"  <dir>{charte.DOSSIER_POLICES}</dir>")
  for police, substitut in charte.ALIAS_RENDU.items():
@@ -361,14 +364,23 @@ def _couleur_marque():
 
 def preparer_polices():
  import charte
- conf = os.path.join(os.path.expanduser("~"), ".config", "fontconfig", "fonts.conf")
+ if not shutil.which("fc-list"):  # pas de fontconfig (Windows) : repli sans erreur, rendu avec les polices du système
+  return "inconnue"
+ # Fichier propre au skill, passé par FONTCONFIG_FILE aux enfants (fc-list, LibreOffice) : la configuration
+ # de l'utilisateur (~/.config/fontconfig/fonts.conf) n'est jamais réécrite.
+ conf = os.path.join(tempfile.gettempdir(), f"{charte.NOM}-fontconfig", "fonts.conf")
  attendu = _fonts_conf()
+ os.environ["FONTCONFIG_FILE"] = conf
  if not os.path.exists(conf) or open(conf, encoding="utf-8").read() != attendu:
   os.makedirs(os.path.dirname(conf), exist_ok=True)
-  open(conf, "w", encoding="utf-8").write(attendu)
-  subprocess.run(["fc-cache", "-f"], capture_output=True, timeout=120)
+  with open(conf, "w", encoding="utf-8") as flux:
+   flux.write(attendu)
+  try:
+   subprocess.run(["fc-cache", "-f"], capture_output=True, timeout=120)
+  except (OSError, subprocess.TimeoutExpired):
+   pass
  try:
-  sortie = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, timeout=30).stdout
+  sortie = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout
  except (OSError, subprocess.TimeoutExpired):
   return "inconnue"
  manquantes = [p for p in {charte.POLICE_TITRES.split(" SemiBold")[0], charte.POLICE_CORPS}

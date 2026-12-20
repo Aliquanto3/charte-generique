@@ -28,7 +28,7 @@ MOINS = "\u2212"
 ZONE_L = round(charte.ZONE_GABARITS["largeur"] * 96) if charte.ZONE_GABARITS else 1191
 ZONE_H = round(charte.ZONE_GABARITS["hauteur"] * 96) if charte.ZONE_GABARITS else 517
 
-VIOLET, PROFOND, NUIT, VERT = teintes.teinte("marque"), teintes.teinte("profond"), teintes.teinte("encre"), teintes.teinte("accent")
+MARQUE, PROFOND, NUIT, ACCENT = teintes.teinte("marque"), teintes.teinte("profond"), teintes.teinte("encre"), teintes.teinte("accent")
 
 
 class ErreurPlan(ValueError):
@@ -79,13 +79,13 @@ def paires(valeur, ou, maxi):
 
 
 COURBES = ('<svg data-deco viewBox="0 0 420 220" aria-label=""><path d="M-10 60C120 190 300 210 440 120" fill="none" '
-  f'stroke="{VERT}" stroke-width="1.6"/><path d="M190 230C230 150 320 80 430 60" fill="none" stroke="#fff" stroke-width="1.4"/></svg>')
+  f'stroke="{ACCENT}" stroke-width="1.6"/><path d="M190 230C230 150 320 80 430 60" fill="none" stroke="#fff" stroke-width="1.4"/></svg>')
 
 ICONES = {
  "couvert": ("Couvert", '<circle cx="10" cy="10" r="10" fill="' + teintes.teinte("accent_sombre") + '"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#fff" '
       'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
- "partiel": ("Partiel", f'<circle cx="10" cy="10" r="9" fill="#fff" stroke="{VIOLET}" stroke-width="2"/>'
-      f'<path d="M10 1a9 9 0 0 1 0 18z" fill="{VIOLET}"/>'),
+ "partiel": ("Partiel", f'<circle cx="10" cy="10" r="9" fill="#fff" stroke="{MARQUE}" stroke-width="2"/>'
+      f'<path d="M10 1a9 9 0 0 1 0 18z" fill="{MARQUE}"/>'),
  "a_qualifier": ("À qualifier", '<circle cx="10" cy="10" r="10" fill="' + teintes.teinte("oppose") + '"/><path d="M10 5v6.2" stroke="#fff" stroke-width="2.4" '
         'stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.4" fill="#fff"/>'),
  "absent": ("Absent", '<circle cx="10" cy="10" r="10" fill="' + teintes.teinte("encre+34") + '"/><path d="M6.4 6.4l7.2 7.2M13.6 6.4l-7.2 7.2" stroke="#fff" '
@@ -229,7 +229,7 @@ def phrase_forte(c, ctx):
     f'<p class="l">{riche(champ(a, "libelle", o))}</p></div>')
  complement = f'<p class="cp">{riche(c["complement"])}</p>' if c.get("complement") else "<span></span>"
  arcs = ('<svg data-deco viewBox="0 0 1191 400" preserveAspectRatio="none" aria-label=""><path d="M610 410C770 360 1010 300 1200 120" fill="none" '
-   f'stroke="{VERT}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="M930 410C1000 320 1100 250 1200 215" fill="none" '
+   f'stroke="{ACCENT}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="M930 410C1000 320 1100 250 1200 215" fill="none" '
    'stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>')
  return (f'<div class="s6{"" if appuis else " seule"}"><div class="aplat" data-champ="phrase">{arcs}'
    f'<small>{e(c.get("etiquette") or traduire("Notre conviction"))}</small><p class="ph">{e(champ(c, "phrase", ou))}</p>{complement}</div>'
@@ -329,7 +329,7 @@ def _format(nom):
 
 def _picto(type_, taille=24):
  alt, dessin = JALONS[type_]
- return (f'<svg class="pl-jp" aria-label="{alt}" viewBox="0 0 24 24" width="{taille}" height="{taille}" fill="none" stroke="{VIOLET}" '
+ return (f'<svg class="pl-jp" aria-label="{alt}" viewBox="0 0 24 24" width="{taille}" height="{taille}" fill="none" stroke="{MARQUE}" '
    f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{dessin}</svg>')
 
 
@@ -666,8 +666,8 @@ def tableau_harvey(c, ctx):
   out.append(f'<div class="hy-l" style="grid-column:1;grid-row:{i + 2}" data-champ="lignes[{i}]"><b>{e(champ(l, "critere", o))}</b>'
     f'<span>{e(l.get("detail") or "")}</span></div>')
   for k, q in enumerate(notes):
-   boule = (f'<svg data-natif class="hy-b" viewBox="0 0 36 36" aria-label="">{secteur(18, 18, 15, q, VIOLET)}'
-     f'<circle cx="18" cy="18" r="15" fill="none" stroke="{VIOLET}" stroke-width="2.5"/></svg>')
+   boule = (f'<svg data-natif class="hy-b" viewBox="0 0 36 36" aria-label="">{secteur(18, 18, 15, q, MARQUE)}'
+     f'<circle cx="18" cy="18" r="15" fill="none" stroke="{MARQUE}" stroke-width="2.5"/></svg>')
    out.append(f'<div class="hy-c" style="grid-column:{k + 2};grid-row:{i + 2}">{boule}</div>')
  if lecture:
   out.append(f'<div class="hy-v hy-vt" style="grid-column:1;grid-row:{rangs}">{maj(c.get("etiquette_lecture") or "Notre lecture")}</div>')
@@ -691,12 +691,12 @@ def couches(c, ctx):
  cxs = [320.0 + 0.44 * (R - r) for r in rayons]
  cy = H / 2
  if accent == "enveloppe":
-  pal = {5: [teintes.teinte("accent_sombre+1"), VIOLET, teintes.teinte("marque+23"), teintes.teinte("marque+48"), PROFOND],
-   4: [teintes.teinte("accent_sombre+1"), VIOLET, teintes.teinte("marque+30"), PROFOND],
-   3: [teintes.teinte("accent_sombre+1"), VIOLET, PROFOND]}
+  pal = {5: [teintes.teinte("accent_sombre+1"), MARQUE, teintes.teinte("marque+23"), teintes.teinte("marque+48"), PROFOND],
+   4: [teintes.teinte("accent_sombre+1"), MARQUE, teintes.teinte("marque+30"), PROFOND],
+   3: [teintes.teinte("accent_sombre+1"), MARQUE, PROFOND]}
   nuances = pal[n]
  else:
-  nuances = [PROFOND, VIOLET, teintes.teinte("marque+30"), teintes.teinte("marque+62"), VERT] if n == 5 else [PROFOND, VIOLET, teintes.teinte("marque+30"), VERT] if n == 4 else [PROFOND, teintes.teinte("marque+30"), VERT]
+  nuances = [PROFOND, MARQUE, teintes.teinte("marque+30"), teintes.teinte("marque+62"), ACCENT] if n == 5 else [PROFOND, MARQUE, teintes.teinte("marque+30"), ACCENT] if n == 4 else [PROFOND, teintes.teinte("marque+30"), ACCENT]
 
  d_fin, d_debut = 0.45 * rayons[-1], -0.62 * R
  pas_y = (d_fin - d_debut) / (n - 1)
@@ -747,7 +747,7 @@ def couches(c, ctx):
    else:
     ext.append(b_)
   est_accent = (j == 0) if accent == "enveloppe" else (j == n - 1)
-  dehors.append(trait(ext, teintes.teinte("accent_sombre+1") if est_accent else VIOLET))
+  dehors.append(trait(ext, teintes.teinte("accent_sombre+1") if est_accent else MARQUE))
   if len(inte) > 1:
    dedans.append(trait(inte, "#FFFFFF"))
   points.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5.5" fill="{PROFOND if (accent == "coeur" and j == n - 1) else "#FFFFFF"}"/>')
@@ -794,7 +794,7 @@ def barres_annotees(c, ctx):
   dans = per and de <= i + 1 <= a
   a_acc = any(bb.get("accent") for bb in barres)
   est_acc = bool(barres[i].get("accent")) if a_acc else (i == n - 1)
-  coul = VIOLET if est_acc else teintes.teinte("marque+30") if dans or not per else teintes.teinte("marque+62")
+  coul = MARQUE if est_acc else teintes.teinte("marque+30") if dans or not per else teintes.teinte("marque+62")
   svg.append(f'<rect x="{xs[i]:.1f}" y="{Y0 - v * px:.1f}" width="{lb:.1f}" height="{max(v * px, 1):.1f}" rx="4" fill="{coul}"/>')
   html_.append(f'<div class="gr-v{" fort" if i == n - 1 else ""}" style="left:{xs[i] - 20:.0f}px;top:{Y0 - v * px - (30 if i == n - 1 else 26):.0f}px;width:{lb + 40:.0f}px">{nombre(v, unite, dec)}</div>')
   html_.append(f'<div class="gr-x" style="left:{xs[i] - (pas - lb) / 2:.0f}px;top:{Y0 + 8:.0f}px;width:{pas:.0f}px" data-champ="barres[{i}]">{e(champ(barres[i], "libelle", f"{ou}.barres[{i}]"))}</div>')
@@ -854,7 +854,7 @@ def cascade(c, ctx):
   if sens == "hausse_positive":
    coul = PROFOND if t == "t" else teintes.teinte("oppose-6") if t == "-" else teintes.teinte("accent_sombre+1") if i + 1 in marquees else teintes.teinte("marque+23")
   else:
-   coul = PROFOND if t == "t" else teintes.teinte("accent_sombre+1") if t == "-" else VIOLET if i + 1 in marquees else teintes.teinte("marque+30")
+   coul = PROFOND if t == "t" else teintes.teinte("accent_sombre+1") if t == "-" else MARQUE if i + 1 in marquees else teintes.teinte("marque+30")
   svg.append(f'<rect x="{x:.1f}" y="{haut:.1f}" width="{lb:.1f}" height="{max(bas - haut, 2):.1f}" rx="4" fill="{coul}"/>')
   if i < n - 1:
    svg.append(trait([(x + lb, Y0 - b * px), (x + pas, Y0 - b * px)], teintes.teinte("profond+46"), 1.5, True))
@@ -899,7 +899,7 @@ def pente(c, ctx):
  annotees = []
  for i, (l, (a, b)) in enumerate(zip(lignes, paires_)):
   exc = bool(l.get("exception"))
-  coul = teintes.teinte("oppose-19") if exc else VIOLET
+  coul = teintes.teinte("oppose-19") if exc else MARQUE
   svg.append(trait([(XL, Y(a)), (XR, Y(b))], coul, 2.5 if exc else 3, exc))
   svg.append(f'<circle cx="{XL}" cy="{Y(a):.1f}" r="7" fill="#FFFFFF" stroke="{coul}" stroke-width="3"/><circle cx="{XR}" cy="{Y(b):.1f}" r="7" fill="{coul}"/>')
   ecart = f"{MOINS if b < a else '+'}{abs(round(100 * (b - a) / a))}\u00a0%" if a else ""

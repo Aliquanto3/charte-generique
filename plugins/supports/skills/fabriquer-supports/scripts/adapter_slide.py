@@ -404,9 +404,10 @@ def _categorie(ligne):
 
 def _defauts(fichier):
  import subprocess
+ os.environ.setdefault("PYTHONIOENCODING", "utf-8")
  generer = os.path.join(os.path.dirname(os.path.abspath(__file__)), "generer.py")
  r = subprocess.run([sys.executable, generer, "verifier", fichier, "--rendu", "--planche"],
-     capture_output=True, text=True)
+     capture_output=True, text=True, encoding="utf-8", errors="replace")
  compte, lignes = {}, {}
  for ligne in (r.stdout + r.stderr).splitlines():
   if "FAIL" not in ligne:

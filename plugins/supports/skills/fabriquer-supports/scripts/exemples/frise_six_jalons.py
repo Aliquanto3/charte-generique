@@ -3,7 +3,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import teintes
-from composition.commun import (POLICE, VIOLET, GRIS_TEXTE, ecrire, svg)
+from composition.commun import (POLICE, MARQUE, GRIS_TEXTE, ecrire, svg)
 
 LARGEUR, HAUTEUR = 1280, 470
 AXE = 250
@@ -30,7 +30,7 @@ def construire():
 
  for mois, date, lignes, fort, cote in JALONS:
   x = position(mois)
-  couleur = VIOLET if fort else teintes.teinte("encre+36")
+  couleur = MARQUE if fort else teintes.teinte("encre+36")
   rayon = 9 if fort else 5.5
   corps.append(
    f'<circle cx="{x:.0f}" cy="{AXE}" r="{rayon}" '
@@ -57,7 +57,7 @@ def construire():
   corps.append(
    f'<text x="{x_texte:.0f}" y="{y_date}" text-anchor="{ancre}" '
    f'font-family="{POLICE}" font-size="{15 if fort else 13.5}" '
-   f'font-weight="700" fill="{VIOLET if fort else GRIS_TEXTE}">{date}</text>')
+   f'font-weight="700" fill="{MARQUE if fort else GRIS_TEXTE}">{date}</text>')
   for rang, ligne in enumerate(lignes):
    corps.append(
     f'<text x="{x_texte:.0f}" y="{y_lignes + rang * 17}" '

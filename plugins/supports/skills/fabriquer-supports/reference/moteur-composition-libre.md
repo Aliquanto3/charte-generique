@@ -68,7 +68,7 @@ un daltonien et hors charte.
 
 | Constante | Usage |
 |---|---|
-| `VIOLET` | Couleur de la charte, accent principal |
+| `MARQUE` | Couleur de la charte, accent principal |
 | `ENCRE` | Texte de titre de boite |
 | `GRIS_TEXTE` | Texte courant |
 | `ACCENT` | Accent de la charte, sous les 5 % de la slide |

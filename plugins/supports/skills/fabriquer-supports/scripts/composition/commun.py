@@ -29,12 +29,12 @@ import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import charte as _charte
 import teintes
-MARQUE      = VIOLET = _charte.couleur("marque")
+MARQUE      = _charte.couleur("marque")
 ENCRE       = _charte.couleur("encre")
 GRIS_TEXTE  = _charte.couleur("gris_texte")
 ACCENT      = _charte.couleur("accent")
 
-ZONE_CLIENT = {"fond": _charte.couleur("marque_clair"), "trait": VIOLET, "titre": VIOLET}
+ZONE_CLIENT = {"fond": _charte.couleur("marque_clair"), "trait": MARQUE, "titre": MARQUE}
 ZONE_US     = {"fond": teintes.teinte("oppose+90"), "trait": teintes.teinte("oppose"), "titre": teintes.teinte("oppose-22")}
 ZONE_CSP    = {"fond": teintes.teinte("accent_sombre+91"), "trait": teintes.teinte("accent_sombre"), "titre": teintes.teinte("accent_sombre-29")}
 ZONE_NEUTRE = {"fond": teintes.teinte("fond_doux"), "trait": teintes.teinte("encre+34"), "titre": teintes.teinte("encre")}
@@ -149,7 +149,7 @@ def logo(nom, x, y, h, l_max=None):
 def picto_est_clair(nom):
  try:
   import cairosvg
- except ImportError:
+ except (ImportError, OSError):  # OSError : cairosvg installé sans la bibliothèque native Cairo
   return False
  import io
  from PIL import Image
@@ -182,9 +182,9 @@ def picto(nom, x, y, h, cache=None):
  elif not os.path.exists(png):
   try:
    import cairosvg
-  except ImportError:
+  except (ImportError, OSError):
    raise RuntimeError(
-    f"pictogramme {nom} : cairosvg absent et aucun {nom}.png livre a cote du SVG. "
+    f"pictogramme {nom} : cairosvg ou la bibliotheque native Cairo absents, et aucun {nom}.png livre a cote du SVG. "
     "Dans un paquet Copilot, livrer les pictogrammes deja rasterises.")
   from PIL import Image
   import io
@@ -223,7 +223,7 @@ def zone(x, y, w, h, titre, style="neutre", logo_nom=None, logo_h=26, logo_l=Non
     f"l'elargir de {manque:.0f} px ou raccourcir le titre -->")
  return "\n".join(s)
 
-def boite(x, y, w, h, titre, lignes=(), accent=VIOLET, fond=BLANC, taille=None,
+def boite(x, y, w, h, titre, lignes=(), accent=MARQUE, fond=BLANC, taille=None,
   ancrage="centre"):
  taille = px_min(taille or PLANCHER_PX)
  t_titre = max(taille + 2, px_min(taille))
@@ -264,7 +264,7 @@ def boite(x, y, w, h, titre, lignes=(), accent=VIOLET, fond=BLANC, taille=None,
 ECART_LIBELLE_FLECHE = 12
 
 
-def fleche(x1, y1, x2, y2, style="plein", couleur=VIOLET, label=None, dx=0, dy=-8):
+def fleche(x1, y1, x2, y2, style="plein", couleur=MARQUE, label=None, dx=0, dy=-8):
  tirets = _trait(style)
  s = [f'<path d="M {x1} {y1} L {x2} {y2}" fill="none" stroke="{couleur}" '
   f'stroke-width="2"{tirets} marker-end="url(#fl-{couleur.lstrip("#")})"/>']
@@ -281,7 +281,7 @@ def fleche(x1, y1, x2, y2, style="plein", couleur=VIOLET, label=None, dx=0, dy=-
     f'font-family="{POLICE}" font-size="{taille:g}" font-weight="700" fill="{couleur}">{e(label)}</text>')
  return "\n".join(s)
 
-def polyligne(points, style="plein", couleur=VIOLET, label=None, dx=0, dy=-8,
+def polyligne(points, style="plein", couleur=MARQUE, label=None, dx=0, dy=-8,
    pointe=True, ancre_libelle=None):
  tirets = _trait(style)
  trace = " ".join(f"{'M' if i == 0 else 'L'} {x} {y}"
@@ -307,7 +307,7 @@ def polyligne(points, style="plein", couleur=VIOLET, label=None, dx=0, dy=-8,
  return "\n".join(s)
 
 
-def courbe(p0, c1, c2, p1, style="plein", couleur=VIOLET, pointe=True):
+def courbe(p0, c1, c2, p1, style="plein", couleur=MARQUE, pointe=True):
  import math
  tirets = _trait(style)
  s = [f'<path d="M {p0[0]:.1f} {p0[1]:.1f} C {c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} '
@@ -350,7 +350,7 @@ def svg(largeur, hauteur, corps, titre=None, sous_titre=None):
  entete = ""
  if titre:
   entete += (f'<text x="34" y="42" font-family="{POLICE}" font-size="23" '
-    f'font-weight="700" fill="{VIOLET}">{e(titre)}</text>')
+    f'font-weight="700" fill="{MARQUE}">{e(titre)}</text>')
  if sous_titre:
   entete += (f'<text x="34" y="66" font-family="{POLICE}" font-size="14.5" '
     f'fill="{GRIS_TEXTE}">{e(sous_titre)}</text>')
@@ -365,8 +365,8 @@ def ecrire(nom, contenu, echelle=2.2):
  open(f"{nom}.svg", "w", encoding="utf-8").write(contenu)
  try:
   import cairosvg
- except ImportError:
-  print(nom, "ok (SVG seul : cairosvg absent, pas d'apercu PNG)")
+ except (ImportError, OSError):  # OSError : cairosvg installé sans la bibliothèque native Cairo
+  print(nom, "ok (SVG seul : cairosvg ou Cairo absent, pas d'apercu PNG)")
   return
  cairosvg.svg2png(url=f"{nom}.svg", write_to=f"{nom}.png", scale=echelle)
  print(nom, "ok")

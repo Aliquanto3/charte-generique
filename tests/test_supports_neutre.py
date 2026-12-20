@@ -28,7 +28,7 @@ EXCEPTIONS = {
 }
 
 DIESE = re.compile(r"#([0-9A-Fa-f]{6})(?![0-9A-Za-z])")
-CITEE = re.compile(r"""["']([0-9A-F]{6})["']""")  # "1D5BC2", val="1D5BC2" ; les nombres seuls ("100000") sont exclus
+CITEE = re.compile(r"""["']([0-9A-Fa-f]{6})["']""")  # "1D5BC2", val="1d5bc2" ; les nombres seuls ("100000") sont exclus
 OCTETS = re.compile(r"RGBColor\(\s*0x([0-9A-Fa-f]{2}),\s*0x([0-9A-Fa-f]{2}),\s*0x([0-9A-Fa-f]{2})\s*\)")
 DECIMAL = re.compile(r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})")
 
@@ -36,13 +36,15 @@ DECIMAL = re.compile(r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})")
 def fichiers_texte():
     for chemin in sorted(PLUGIN.rglob("*")):
         if chemin.is_file() and chemin.suffix.lower() not in BINAIRES and "__pycache__" not in chemin.parts:
-            yield chemin, chemin.read_text(encoding="utf-8")
+            # Un binaire non listé ne fait pas planter le garde-fou : il est lu quand même, octets illisibles remplacés.
+            yield chemin, chemin.read_bytes().decode("utf-8", errors="replace")
 
 
 def couleurs_en_dur(texte):
     """Couleurs écrites en dur, en `RRGGBB` majuscules, quelle que soit leur forme."""
     trouvees = {m.upper() for m in DIESE.findall(texte)}
-    trouvees |= {m for m in CITEE.findall(texte) if not m.isdigit()}
+    # Entre guillemets : majuscules, ou casse quelconque avec au moins un chiffre (exclut des mots comme "facade").
+    trouvees |= {m.upper() for m in CITEE.findall(texte) if not m.isdigit() and (m.isupper() or any(c.isdigit() for c in m))}
     trouvees |= {"".join(g).upper() for g in OCTETS.findall(texte)}
     trouvees |= {"".join(f"{int(v):02X}" for v in g) for g in DECIMAL.findall(texte) if all(int(v) < 256 for v in g)}
     return trouvees
@@ -67,6 +69,17 @@ def mots(texte):
     return sortie
 
 
+def suite_de_mots(texte):
+    """Mots dans l'ordre, normalisés et séparés par une espace, bornés : `" a b c "`. Sert aux termes de plusieurs mots."""
+    return " " + " ".join(normaliser(b) for b in re.findall(r"[^\W_]+", texte)) + " "
+
+
+def fautes_de_termes(texte, termes):
+    simples = {t for t in termes if " " not in t}
+    composes = {t for t in termes if " " in t}
+    return bool(mots(texte) & simples) or any(f" {t} " in suite_de_mots(texte) for t in composes)
+
+
 def chaines(donnee):
     if isinstance(donnee, str):
         yield donnee
@@ -88,6 +101,13 @@ def test_couleurs_en_dur_toutes_les_formes():
 def test_mots_decoupe_casse_tirets_et_accents():
     assert {"ecran", "nom", "court", "supports", "image", "logo", "x"} <= mots("Écran nom-court_supports.imageLogo X")
     assert "abc" in mots("ABCImages")
+
+
+def test_termes_composes_reconnus():
+    assert fautes_de_termes("Le Grand-Nord_supports", {"grand nord"})
+    assert not fautes_de_termes("grandnord", {"grand nord"})
+    assert fautes_de_termes("val = \"1d5bc2\"", set()) is False
+    assert couleurs_en_dur('v = "1d5bc2"; w = "facade"') == {"1D5BC2"}
 
 
 # --- Contrôles versionnés (CI) ---------------------------------------------------------------------------------------
@@ -135,16 +155,17 @@ def _liste_locale(nom):
 
 
 def test_aucun_terme_interdit():
-    termes = {normaliser(t).strip() for t in chaines(_liste_locale("termes-interdits.json")) if t.strip()}
+    termes = {" ".join(re.findall(r"[^\W_]+", normaliser(t))) for t in chaines(_liste_locale("termes-interdits.json")) if t.strip()}
+    termes.discard("")
     assert termes
     fautes = []
     for chemin in sorted(PLUGIN.rglob("*")):
         relatif = chemin.relative_to(PLUGIN).as_posix()
-        if mots(relatif) & termes:
+        if fautes_de_termes(relatif, termes):
             fautes.append(f"nom : {relatif}")
         if chemin.is_file() and chemin.suffix.lower() not in BINAIRES:
-            for numero, ligne in enumerate(chemin.read_text(encoding="utf-8").splitlines(), 1):
-                if mots(ligne) & termes:
+            for numero, ligne in enumerate(chemin.read_bytes().decode("utf-8", errors="replace").splitlines(), 1):
+                if fautes_de_termes(ligne, termes):
                     fautes.append(f"{relatif}:{numero}")
     # Seuls les emplacements sont cités, jamais le terme.
     assert not fautes, "termes interdits :\n" + "\n".join(fautes)

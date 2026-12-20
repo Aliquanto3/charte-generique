@@ -8,13 +8,13 @@ from composition import recettes as r
 corps = r.bandeau("Quatre leviers commandent l'acceleration", numero=1) + "\n" + \
  r.grille_cartes([
   ("Donnees", ["Qualifier et exposer les donnees", "metier, au bon niveau de fraicheur."],
-  "60", r.VIOLET),
+  "60", r.MARQUE),
   ("Outillage", ["Standardiser la chaine de", "developpement et de deploiement."],
-  "103", r.VIOLET),
+  "103", r.MARQUE),
   ("Competences", ["Former les equipes metier avant", "l'ouverture du service."],
-  "42", r.VIOLET),
+  "42", r.MARQUE),
   ("Gouvernance", ["Homologuer chaque agent et", "nommer son sponsor humain."],
-  "50", r.VERT_SOMBRE),
+  "50", r.ACCENT_SOMBRE),
  ], colonnes=2, hauteur=400)
 
 if __name__ == "__main__":

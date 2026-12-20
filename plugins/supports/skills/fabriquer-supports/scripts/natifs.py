@@ -20,15 +20,15 @@ from langue import t as traduire
 PX = 9525
 NS_A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
 
-VIOLET = teintes.rvb("marque")
-VIOLET_MOYEN = teintes.rvb("marque+30")
-VIOLET_CLAIR = teintes.rvb("marque+62")
+MARQUE = teintes.rvb("marque")
+MARQUE_MOYEN = teintes.rvb("marque+30")
+MARQUE_CLAIR = teintes.rvb("marque+62")
 PROFOND = teintes.rvb("profond")
 NUIT = teintes.rvb("encre")
-VERT = teintes.rvb("accent")
-VERT_FONCE = teintes.rvb("accent_sombre+1")
-AMBRE = teintes.rvb("oppose-19")
-AMBRE_VIF = teintes.rvb("oppose-6")
+ACCENT = teintes.rvb("accent")
+ACCENT_FONCE = teintes.rvb("accent_sombre+1")
+OPPOSE_FONCE = teintes.rvb("oppose-19")
+OPPOSE_VIF = teintes.rvb("oppose-6")
 GRIS_STATUT = teintes.rvb("encre+29")
 TEXTE = teintes.rvb("gris_texte")
 FILET = teintes.rvb("filet")
@@ -86,7 +86,7 @@ def _panneau_violet(slide, x_in, y_in, w_in, h_in, etiquette, valeur, legende, p
  r1.text = G.typo(valeur)
  r1.font.size = Pt(50 if len(str(valeur)) <= 7 else 42)
  r1.font.bold = True
- r1.font.color.rgb = VERT
+ r1.font.color.rgb = ACCENT
 
  p2 = tf1.add_paragraph()
  p2.space_before = Pt(6)
@@ -121,7 +121,7 @@ def _panneau_violet(slide, x_in, y_in, w_in, h_in, etiquette, valeur, legende, p
     if part.startswith("**") and part.endswith("**"):
      run.text = part[2:-2]
      run.font.bold = True
-     run.font.color.rgb = VERT
+     run.font.color.rgb = ACCENT
     else:
      run.text = part
      run.font.color.rgb = teintes.rvb("marque+91")
@@ -165,7 +165,7 @@ def _bandeau_retenir(slide, texte, x_in=0.46, y_in=6.40, w_in=12.40):
  r1.text = traduire("À retenir   ")
  r1.font.bold = True
  r1.font.size = Pt(11)
- r1.font.color.rgb = VERT
+ r1.font.color.rgb = ACCENT
  for part in re.split(r"(\*\*.*?\*\*)", G.typo(texte)):
   if not part:
    continue
@@ -173,7 +173,7 @@ def _bandeau_retenir(slide, texte, x_in=0.46, y_in=6.40, w_in=12.40):
   if part.startswith("**") and part.endswith("**"):
    r.text = part[2:-2]
    r.font.bold = True
-   r.font.color.rgb = VERT
+   r.font.color.rgb = ACCENT
   else:
    r.text = part
    r.font.color.rgb = BLANC
@@ -219,7 +219,7 @@ def deposer_barres_annotees(slide, c, ctx):
  for i, b in enumerate(barres):
   est_accent = bool(b.get("accent")) if has_explicit_accent else (i == len(barres) - 1)
   dans_per = bool(de and a and de <= i + 1 <= a)
-  col = VIOLET if est_accent else (VIOLET_MOYEN if (dans_per or not per) else VIOLET_CLAIR)
+  col = MARQUE if est_accent else (MARQUE_MOYEN if (dans_per or not per) else MARQUE_CLAIR)
   pt = series.points[i]
   pt.format.fill.solid()
   pt.format.fill.fore_color.rgb = col
@@ -249,7 +249,7 @@ def deposer_barres_annotees(slide, c, ctx):
   callout.adjustments[0] = 0.14
   callout.fill.solid()
   callout.fill.fore_color.rgb = teintes.rvb("marque+96")
-  callout.line.color.rgb = VIOLET
+  callout.line.color.rgb = MARQUE
   callout.line.width = Pt(1.25)
   callout.shadow.inherit = False
   tf = callout.text_frame
@@ -265,7 +265,7 @@ def deposer_barres_annotees(slide, c, ctx):
    if part.startswith("**") and part.endswith("**"):
     r.text = part[2:-2]
     r.font.bold = True
-    r.font.color.rgb = VIOLET
+    r.font.color.rgb = MARQUE
    else:
     r.text = part
     r.font.color.rgb = NUIT
@@ -321,7 +321,7 @@ def deposer_barres_classees(slide, c, ctx):
  for i, item in enumerate(series_in):
   pt = s0.points[i]
   pt.format.fill.solid()
-  pt.format.fill.fore_color.rgb = VIOLET if item.get("accent") else teintes.rvb("marque+75")
+  pt.format.fill.fore_color.rgb = MARQUE if item.get("accent") else teintes.rvb("marque+75")
 
  cat_ax = chart.category_axis
  cat_ax.reverse_order = True
@@ -369,7 +369,7 @@ def deposer_radar(slide, c, ctx):
   chart.legend.font.size = Pt(11)
   chart.legend.font.color.rgb = NUIT
 
- palette = [VIOLET_MOYEN, VERT_FONCE, VIOLET, AMBRE]
+ palette = [MARQUE_MOYEN, ACCENT_FONCE, MARQUE, OPPOSE_FONCE]
  for idx, ser in enumerate(chart.series):
   ser.format.line.color.rgb = palette[idx % len(palette)]
   ser.format.line.width = Pt(2.5 if idx else 2.2)
@@ -405,9 +405,9 @@ def deposer_radar(slide, c, ctx):
 
 POLICE_STATUT = "Segoe UI Symbol"
 STATUTS_NATIFS = {
- "couvert": ("\u2713", VERT_FONCE, "Couvert"),
- "partiel": ("\u25D0", VIOLET, "Partiel"),
- "a_qualifier": ("\u25B2", AMBRE_VIF, "À qualifier"),
+ "couvert": ("\u2713", ACCENT_FONCE, "Couvert"),
+ "partiel": ("\u25D0", MARQUE, "Partiel"),
+ "a_qualifier": ("\u25B2", OPPOSE_VIF, "À qualifier"),
  "absent": ("\u2715", GRIS_STATUT, "Absent"),
 }
 
@@ -532,7 +532,7 @@ def deposer_matrice_statuts(slide, c, ctx):
  rc.text = G.typo(c.get("critere") or "Critère")
  rc.font.bold = True
  rc.font.size = Pt(11)
- rc.font.color.rgb = VIOLET
+ rc.font.color.rgb = MARQUE
 
  col_x = x0 + w_crit
  for j, col in enumerate(cols, start=1):
@@ -548,7 +548,7 @@ def deposer_matrice_statuts(slide, c, ctx):
   r.text = G.typo(col["nom"])
   r.font.bold = True
   r.font.size = Pt(12)
-  r.font.color.rgb = VIOLET if col.get("recommande") else NUIT
+  r.font.color.rgb = MARQUE if col.get("recommande") else NUIT
   if logo_path:
    with PILImage.open(logo_path) as im:
     iw, ih = im.size
@@ -735,7 +735,7 @@ def deposer_tableau_donnees(slide, c, ctx):
   r.text = G.typo(col["nom"])
   r.font.bold = True
   r.font.size = Pt(max(11, corps))
-  r.font.color.rgb = VIOLET
+  r.font.color.rgb = MARQUE
  for i, lig in enumerate(lignes, start=1):
   tbl.rows[i].height = Inches(hauteurs[i - 1])
   accent = bool(lig.get("accent"))
@@ -751,7 +751,7 @@ def deposer_tableau_donnees(slide, c, ctx):
     r.text = part[2:-2] if gras else part
     r.font.bold = fort or gras
     r.font.size = Pt(corps + (0.5 if j == 0 else 0))
-    r.font.color.rgb = VIOLET if colonnes[j].get("fort") else NUIT if (j == 0 or gras) else TEXTE
+    r.font.color.rgb = MARQUE if colonnes[j].get("fort") else NUIT if (j == 0 or gras) else TEXTE
 
  y_bas = y0 + h_tableau + 0.10
  if c.get("legende_accent"):

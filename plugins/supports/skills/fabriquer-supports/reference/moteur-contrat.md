@@ -17,7 +17,7 @@ slide correspondante et le journal le dit.
 | `contenu` | `layout_titre_seul`, idx `sur_titre` / `mention` (ou `null`), `zone`, `zone_sources`, `zone_tableau` (pouces), `layouts_autorises`, `purger_layouts` |
 | `typographie` | `titres`, `corps`, `pile_svg`, `mesure` {normal, gras, marge, exacte}, `mesure_titres`, `dossier_polices`, `alias_rendu` |
 | `palette` | Charte documentée : couleurs, `interdits`, `exceptions_charte` |
-| `palette_moteur` | Rôles : `marque`, `marque_mid`, `marque_clair`, `profond`, `profond_mid`, `accent`, `accent_sombre`, `oppose`, `encre`, `gris_texte`, `gris_sec`, `panneau`, `filet`, `fond_doux`, `ligne_tableau` |
+| `palette_moteur` | Rôles : `marque`, `marque_mid`, `marque_clair`, `profond`, `profond_mid`, `accent`, `accent_sombre`, `oppose`, `alerte`, `encre`, `gris_texte`, `gris_sec`, `panneau`, `filet`, `fond_doux`, `ligne_tableau` |
 | `tableau` | `entete`, `alternance`, `filet`, `accentuee`, `texte_entete_plein` (nom de couleur du thème ou RRGGBB) |
 | `patterns_retenus` | {numéro de slide de démo : {elements}} ; `{}` si aucun |
 | `liste_noire` | {numéro : raison} |
@@ -29,6 +29,6 @@ slide correspondante et le journal le dit.
 ## Rôles de la palette moteur
 
 Les recettes n'utilisent que des rôles. Contraintes à vérifier en posant les valeurs :
-`marque`, `profond`, `profond_mid` et `oppose` portent du texte blanc (contraste ≥ 4,5:1) ;
+`marque`, `profond`, `profond_mid`, `oppose` et `alerte` portent du texte blanc (contraste ≥ 4,5:1) ;
 `accent` porte du texte noir ou sert d'aplat ; `accent_sombre` sert de couleur de chiffre
 sur fond clair (≥ 4,5:1).
