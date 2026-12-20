@@ -1,0 +1,206 @@
+{
+"aptos": {
+"descente": 0.0,
+"gras": 1.07,
+"normal": 1.045,
+"source": "estimation"
+},
+"aptos display": {
+"descente": 0.0,
+"gras": 1.07,
+"normal": 1.045,
+"source": "estimation"
+},
+"aptos semibold": {
+"descente": 0.0,
+"gras": 1.07,
+"normal": 1.07,
+"source": "estimation"
+},
+"arial": {
+"descente": 0.0,
+"gras": 1.155,
+"normal": 1.104,
+"source": "metriques de Liberation Sans"
+},
+"caladea": {
+"descente": 0.0,
+"gras": 1.104,
+"normal": 1.046,
+"source": "mesure"
+},
+"calibri": {
+"descente": 0.0,
+"gras": 1.0,
+"normal": 1.0,
+"source": "metriques de Carlito"
+},
+"calibri light": {
+"descente": 0.0,
+"gras": 1.0,
+"normal": 1.0,
+"source": "estimation"
+},
+"cambria": {
+"descente": 0.0,
+"gras": 1.104,
+"normal": 1.046,
+"source": "metriques de Caladea"
+},
+"candara": {
+"descente": 0.0,
+"gras": 1.06,
+"normal": 1.05,
+"source": "estimation"
+},
+"carlito": {
+"descente": 0.0,
+"gras": 1.0,
+"normal": 1.0,
+"source": "mesure"
+},
+"century gothic": {
+"descente": 0.0,
+"gras": 1.18,
+"normal": 1.17,
+"source": "estimation"
+},
+"corbel": {
+"descente": 0.0,
+"gras": 1.06,
+"normal": 1.04,
+"source": "estimation"
+},
+"dejavu sans": {
+"descente": 0.0,
+"gras": 1.382,
+"normal": 1.253,
+"source": "mesure"
+},
+"dm sans": {
+"descente": 0.041,
+"gras": 1.2,
+"normal": 1.157,
+"source": "mesure"
+},
+"fira sans": {
+"descente": 0.0,
+"gras": 1.098,
+"normal": 1.114,
+"source": "mesure"
+},
+"gelasio": {
+"descente": 0.073,
+"gras": 1.237,
+"normal": 1.083,
+"source": "mesure"
+},
+"georgia": {
+"descente": 0.073,
+"gras": 1.237,
+"normal": 1.083,
+"source": "metriques de Gelasio"
+},
+"gill sans mt": {
+"descente": 0.0,
+"gras": 1.06,
+"normal": 0.99,
+"source": "estimation"
+},
+"helvetica": {
+"descente": 0.0,
+"gras": 1.155,
+"normal": 1.104,
+"source": "metriques de Liberation Sans"
+},
+"helvetica neue": {
+"descente": 0.0,
+"gras": 1.155,
+"normal": 1.104,
+"source": "metriques de Liberation Sans"
+},
+"inter": {
+"descente": 0.0,
+"gras": 1.187,
+"normal": 1.177,
+"source": "mesure"
+},
+"liberation sans": {
+"descente": 0.0,
+"gras": 1.155,
+"normal": 1.104,
+"source": "mesure"
+},
+"liberation serif": {
+"descente": 0.0,
+"gras": 1.018,
+"normal": 0.98,
+"source": "mesure"
+},
+"montserrat": {
+"descente": 0.0,
+"gras": 1.263,
+"normal": 1.224,
+"source": "mesure"
+},
+"open sans": {
+"descente": 0.024,
+"gras": 1.198,
+"normal": 1.152,
+"source": "mesure"
+},
+"poppins": {
+"descente": 0.081,
+"gras": 1.231,
+"normal": 1.227,
+"source": "mesure"
+},
+"roboto": {
+"descente": 0.0,
+"gras": 1.091,
+"normal": 1.095,
+"source": "mesure"
+},
+"segoe ui": {
+"descente": 0.0,
+"gras": 1.1,
+"normal": 1.07,
+"source": "estimation"
+},
+"source sans 3": {
+"descente": 0.131,
+"gras": 1.051,
+"normal": 1.016,
+"source": "mesure"
+},
+"source sans pro": {
+"descente": 0.131,
+"gras": 1.051,
+"normal": 1.016,
+"source": "metriques de Source Sans 3"
+},
+"tahoma": {
+"descente": 0.0,
+"gras": 1.17,
+"normal": 1.08,
+"source": "estimation"
+},
+"times new roman": {
+"descente": 0.0,
+"gras": 1.018,
+"normal": 0.98,
+"source": "metriques de Liberation Serif"
+},
+"trebuchet ms": {
+"descente": 0.0,
+"gras": 1.1,
+"normal": 1.08,
+"source": "estimation"
+},
+"verdana": {
+"descente": 0.0,
+"gras": 1.382,
+"normal": 1.253,
+"source": "metriques de DejaVu Sans"
+}
+}

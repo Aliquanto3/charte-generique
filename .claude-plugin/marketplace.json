@@ -9,6 +9,11 @@
       "name": "charte",
       "source": "./",
       "description": "Applique la charte générique à un dépôt (init), l'audite (couleurs et polices hors charte) et migre de la v1 vers la v2."
+    },
+    {
+      "name": "supports",
+      "source": "./plugins/supports",
+      "description": "Fabrique le skill de présentations PowerPoint d'une organisation à partir de son modèle : analyse, questions, support témoin contrôlé. En test (0.1.0)."
     }
   ]
 }

@@ -38,6 +38,10 @@ def test_chemins_cites_existent():
 def test_marketplace_valide():
     m = json.loads((RACINE / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert m["name"] == "charte-generique" and m["owner"]["name"]
-    (plugin,) = m["plugins"]
-    assert plugin["name"] == "charte" and plugin["source"] == "./" and plugin["description"]
+    plugins = {p["name"]: p for p in m["plugins"]}
+    assert set(plugins) == {"charte", "supports"}
+    assert plugins["charte"]["source"] == "./" and plugins["charte"]["description"]
     assert (RACINE / ".claude-plugin" / "plugin.json").is_file()
+    assert plugins["supports"]["source"] == "./plugins/supports" and plugins["supports"]["description"]
+    manifeste = json.loads((RACINE / "plugins" / "supports" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert manifeste["name"] == "supports" and manifeste["version"] == "0.1.0"

@@ -21,6 +21,17 @@ specimens = [
     "streamlit>=1.66.1",
     "websockets>=17.4",
 ]
+# Plugin `supports` (plugins/supports) : moteur PowerPoint, hors CI. Le navigateur (Edge ou Chrome) est celui du poste :
+# playwright ne télécharge rien ici. cairosvg demande la bibliothèque native Cairo.
+supports = [
+    "cairosvg>=2.7",
+    "lxml>=5.0",
+    "pdfplumber>=0.11",
+    "pillow>=10.0",
+    "playwright>=1.40",
+    "pyspellchecker>=0.8",
+    "python-pptx>=1.0.2",
+]
 
 [tool.uv]
 package = false
@@ -37,6 +48,11 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
 ignore = ["E731"]
+
+[tool.ruff.lint.per-file-ignores]
+# Moteur importé (plugin `supports`) : son style d'origine est gardé (indentation d'une espace, lignes longues).
+# Les règles d'erreur `F` restent actives.
+"plugins/supports/**/*.py" = ["E", "W", "I", "B", "UP"]
 
 [tool.pyright]
 extraPaths = ["skills/charte/outils", "skills/charte"]
