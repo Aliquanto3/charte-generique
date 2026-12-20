@@ -118,3 +118,8 @@ def test_support_office_pose_les_modeles(tmp_path):
     for nom in ("charte.potx", "charte.dotx", "charte.thmx"):
         assert (base / nom).read_bytes() == (installer.RACINE / ("modeles" if nom != "charte.thmx" else "dist") / nom).read_bytes()
     assert installer.main(["--cible", str(tmp_path), "--supports", "office"]) == 1  # sans --forcer, rien n'est écrasé
+
+
+def test_seulement_modeles(tmp_path):
+    assert installer.main(["--cible", str(tmp_path), "--supports", "office", "--seulement", "modeles"]) == 0
+    assert sorted(p.name for p in (tmp_path / "static" / "charte").iterdir()) == ["charte.dotx", "charte.potx"]

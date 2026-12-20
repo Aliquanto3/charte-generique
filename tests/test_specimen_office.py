@@ -184,3 +184,4 @@ def test_modeles_reproductibles_et_a_jour(modeles, tmp_path, nom, fabriquer):
     assert sorted(livre) == sorted(neuf), "modèle périmé : relancer modeles.py"
     for partie in livre:
         assert livre[partie] == neuf[partie], f"{partie} périmée : relancer modeles.py"
+    assert (RACINE / "skills" / "charte" / "modeles" / "empreinte.txt").read_text(encoding="utf-8") == modeles.empreinte()

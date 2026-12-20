@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import hashlib
 import re
 import sys
 import zipfile
@@ -46,6 +47,9 @@ from incorporer import incorporer_docx, incorporer_pptx  # noqa: E402
 
 DOSSIER = CHARTE / "modeles"
 POTX, DOTX = DOSSIER / "charte.potx", DOSSIER / "charte.dotx"
+EMPREINTE = DOSSIER / "empreinte.txt"  # relu en CI (bibliothèque standard) : un modèle non reconstruit se voit
+ENTREES = ["specimens/office/modeles.py", "specimens/office/construire.py", "specimens/office/incorporer.py",
+           "skills/charte/jetons/charte.tokens.json", "skills/charte/dist/theme-office.xml"]
 FIGE = dt.datetime(2026, 12, 20, 12, 0, 0)  # date de construction figée : reproductibilité
 TYPE_POTX = "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"
 TYPE_DOTX = "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml"
@@ -365,9 +369,23 @@ def dotx(chemin: Path) -> None:
     finaliser(chemin, TYPE_DOCX, TYPE_DOTX, ("docProps/thumbnail.jpeg", "word/stylesWithEffects.xml"))
 
 
+def empreinte() -> str:
+    """Sommes SHA-256 des entrées (sources de construction, jetons, thème) et des modèles produits, une ligne par fichier."""
+    racine = CHARTE.parent.parent
+    chemins = [*ENTREES, *(p.relative_to(racine).as_posix() for p in (POTX, DOTX))]
+    return "".join(f"{somme(racine / c)}  {c}\n" for c in chemins)
+
+
+def somme(chemin: Path) -> str:
+    """SHA-256 du fichier ; fins de ligne CRLF ramenées à LF hors modèles binaires (copie de travail Windows)."""
+    donnees = chemin.read_bytes()
+    return hashlib.sha256(donnees if chemin.suffix in (".potx", ".dotx") else donnees.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def main() -> None:
     potx(POTX)
     dotx(DOTX)
+    EMPREINTE.write_text(empreinte(), encoding="utf-8", newline="\n")
     print("Construit :", *(f"{p.name} ({p.stat().st_size // 1024} Kio)" for p in (POTX, DOTX)))
 
 

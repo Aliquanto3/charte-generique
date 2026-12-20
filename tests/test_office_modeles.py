@@ -3,6 +3,7 @@
 Bibliothèque standard seulement : ces tests tournent en CI, sans python-pptx ni python-docx. La reconstruction
 reproductible (`specimens/office/modeles.py`) est contrôlée dans `tests/test_specimen_office.py`.
 """
+import hashlib
 import re
 import xml.etree.ElementTree as ET
 import zipfile
@@ -19,7 +20,7 @@ A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 TYPE_POTX = "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"
 TYPE_DOTX = "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml"
-COULEUR = r'(?:srgbClr val|w:color|w:fill)="([0-9A-Fa-f]{6})"'
+COULEUR = r'(?:srgbClr val|w:color(?: w:val)?|w:fill)="([0-9A-Fa-f]{6})"'
 DISPOSITIONS = ["Titre", "Titre et contenu", "Deux contenus", "Section", "Titre seul", "Vide", "Fin"]
 STYLES = {"Normal": "Normal", "Titre": "Title", "Titre 1": "Heading1", "Titre 2": "Heading2", "Titre 3": "Heading3",
           "Citation": "Quote", "Légende": "Caption", "Code": "Code", "Tableau de la charte": "TableauCharte"}
@@ -156,3 +157,17 @@ def test_couleurs_rvb_dans_les_jetons(paquet):
 def test_pas_de_partie_parasite(paquet):
     assert not [n for n in _noms(paquet) if "thumbnail" in n or "printerSettings" in n or "stylesWithEffects" in n]
     assert b"Steve Canny" not in _lire(paquet, "docProps/core.xml") and b"python-docx" not in _lire(paquet, "docProps/core.xml")
+
+
+def test_empreinte_a_jour():
+    """Une source de construction, les jetons ou le thème changés sans relancer `modeles.py` : empreinte périmée."""
+    lignes = (RACINE / "skills" / "charte" / "modeles" / "empreinte.txt").read_text(encoding="utf-8").splitlines()
+    sommes = dict(reversed(ligne.split("  ", 1)) for ligne in lignes)
+    assert {"specimens/office/modeles.py", "specimens/office/construire.py", "skills/charte/dist/theme-office.xml",
+            "skills/charte/modeles/charte.potx", "skills/charte/modeles/charte.dotx"} <= set(sommes)
+    for chemin, somme in sommes.items():
+        donnees = (RACINE / chemin).read_bytes()
+        if not chemin.endswith((".potx", ".dotx")):
+            donnees = donnees.replace(b"\r\n", b"\n")  # copie de travail en CRLF : même somme
+        assert hashlib.sha256(donnees).hexdigest() == somme, \
+            f"{chemin} a changé : relancer `uv run --group specimens python specimens/office/modeles.py`"

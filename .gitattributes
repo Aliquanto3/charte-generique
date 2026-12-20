@@ -3,5 +3,7 @@
 *.pdf binary
 *.pptx binary
 *.docx binary
+*.potx binary
+*.dotx binary
 *.thmx binary
 *.woff2 binary

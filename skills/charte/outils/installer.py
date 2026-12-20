@@ -4,7 +4,7 @@ Usage : uv run --no-project python -I installer.py --cible <dépôt> --supports 
         [--dossier static/charte] [--forcer] [--seulement polices,favicon,pictogramme]
 
 `--seulement` ne garde que certains groupes : `polices` (polices et licences), `favicon`, `pictogramme`, `css`,
-`design` (le seul `DESIGN.md`), ou un nom de fichier exact. `DESIGN.md` se pose à la racine du dépôt cible (pas dans
+`modeles` (`charte.potx` et `charte.dotx`), `design` (le seul `DESIGN.md`), ou un nom de fichier exact. `DESIGN.md` se pose à la racine du dépôt cible (pas dans
 le dossier de la charte), avec tout support ; un `DESIGN.md` existant est laissé tel quel sans `--forcer`. Licences : `polices/OFL-<famille>.txt`
 (famille en minuscules, sans espace ni tiret).
 N'écrase rien sans `--forcer`. Affiche les fichiers posés et l'extrait à coller dans le `CLAUDE.md` du dépôt cible.
@@ -39,6 +39,7 @@ GROUPES = {
     "favicon": lambda k: k.startswith("favicon."),
     "pictogramme": lambda k: k.startswith("pictogramme."),
     "css": lambda k: k.endswith(".css"),
+    "modeles": lambda k: k.endswith((".potx", ".dotx")),
 }
 
 
