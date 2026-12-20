@@ -11,7 +11,8 @@ Le premier écrit les SVG (valeurs lues par `jetons.charger()`, Sora en base64).
 
 ## Fichiers
 
-- `banniere-sombre.svg`, `banniere-clair.svg` (1280×320, environ 21 Ko chacune) ;
+- `banniere-sombre.svg`, `banniere-clair.svg` (1280×320, environ 21 Ko chacune) : bannières du dépôt témoin ;
+- `banniere-charte-sombre.svg`, `banniere-charte-clair.svg` : mêmes gabarit et poids, au nom de ce dépôt (README racine) ;
 - `apercu-social.svg` (source) et `apercu-social.png` (1280×640, sombre, bloc centré dans les marges de 80 px) ;
 - `badges.md`, `README-temoin.md` ;
 - `rendus/` : `banniere-*.png`, `mermaid-sombre.png`, `mermaid-clair.png`, `readme-sombre.png`, `readme-clair.png`.

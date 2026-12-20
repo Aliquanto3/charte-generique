@@ -19,6 +19,9 @@ ICI = Path(__file__).resolve().parent
 POLICE = RACINE / "skills" / "charte" / "polices" / "sora-latin-600-normal.woff2"
 NOM = "Projet témoin"
 SOUS_TITRE = "Dépôt type à la charte générique"
+# Bannière propre à ce dépôt (README racine)
+NOM_CHARTE = "Charte générique"
+SOUS_TITRE_CHARTE = "Sombre d'abord : jetons DTCG, thèmes web, Python et Office"
 # Règle A11 de l'aperçu social
 APERCU = (1280, 640)
 MARGE_APERCU = 80  # px, marges sûres
@@ -67,7 +70,8 @@ def apercu(theme: str = "sombre") -> str:
 """
 
 
-def svg(theme: str, largeur: int, hauteur: int, marge: int = 0) -> str:
+def svg(theme: str, largeur: int, hauteur: int, marge: int = 0,
+        nom: str = NOM, sous_titre: str = SOUS_TITRE) -> str:
     j = jetons.charger()
     c = j[theme]
     pile = j["police"]["titres"]["pile"]
@@ -79,7 +83,7 @@ def svg(theme: str, largeur: int, hauteur: int, marge: int = 0) -> str:
     px_ = max(marge, 64)
     py = (hauteur - taille) // 2
     tx = px_ + taille + 48
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{largeur}" height="{hauteur}" viewBox="0 0 {largeur} {hauteur}" role="img" aria-label="{NOM}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{largeur}" height="{hauteur}" viewBox="0 0 {largeur} {hauteur}" role="img" aria-label="{nom}">
   <style>{_police(j)}
   .t {{ font-family: {pile}; font-weight: {gr}; }}</style>
   <rect width="{largeur}" height="{hauteur}" fill="{c['fond']}"/>
@@ -87,8 +91,8 @@ def svg(theme: str, largeur: int, hauteur: int, marge: int = 0) -> str:
   <g transform="translate({px_} {py}) scale({ech})">
 {picto(theme)}
   </g>
-  <text class="t" x="{tx}" y="{hauteur // 2 - 4}" font-size="{j['taille']['titre-1'] + 8}" fill="{c['texte']}">{NOM}</text>
-  <text class="t" x="{tx}" y="{hauteur // 2 + 44}" font-size="{j['taille']['grand'] + 6}" fill="{c['texte-attenue']}">{SOUS_TITRE}</text>
+  <text class="t" x="{tx}" y="{hauteur // 2 - 4}" font-size="{j['taille']['titre-1'] + 8}" fill="{c['texte']}">{nom}</text>
+  <text class="t" x="{tx}" y="{hauteur // 2 + 44}" font-size="{j['taille']['grand'] + 6}" fill="{c['texte-attenue']}">{sous_titre}</text>
   <rect class="filet" x="{tx}" y="{hauteur // 2 + 72}" width="96" height="4" rx="2" fill="{c['accent']}"/>
 </svg>
 """
@@ -97,6 +101,8 @@ def svg(theme: str, largeur: int, hauteur: int, marge: int = 0) -> str:
 def main() -> None:
     for theme in ("sombre", "clair"):
         (ICI / f"banniere-{theme}.svg").write_text(svg(theme, 1280, 320), encoding="utf-8")
+        (ICI / f"banniere-charte-{theme}.svg").write_text(
+            svg(theme, 1280, 320, nom=NOM_CHARTE, sous_titre=SOUS_TITRE_CHARTE), encoding="utf-8")
     (ICI / "apercu-social.svg").write_text(apercu("sombre"), encoding="utf-8")
     print("bannières générées")
 
