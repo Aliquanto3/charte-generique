@@ -349,6 +349,9 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
+navigateur = [
+    { name = "playwright" },
+]
 specimens = [
     { name = "kaleido" },
     { name = "matplotlib" },
@@ -377,6 +380,7 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
 ]
+navigateur = [{ name = "playwright", specifier = ">=1.49" }]
 specimens = [
     { name = "kaleido", specifier = ">=1.5.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },

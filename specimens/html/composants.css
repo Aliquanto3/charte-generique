@@ -34,6 +34,9 @@ pre code { padding: 0; }
 .bouton { font: 700 var(--taille-base)/1 var(--police-texte); padding: var(--espacement-3) var(--espacement-5); border-radius: var(--rayon-moyen); border: var(--trait-largeur) solid transparent; cursor: pointer; }
 .bouton-principal { background: var(--bouton); color: var(--sur-bouton); }
 .bouton-principal:hover { background: var(--bouton-survol); }
+/* Action destructive : `erreur` du thème, texte `sur-statut` ; le survol s'éclaircit (sombre) ou s'assombrit (clair) vers `texte`. */
+.bouton-danger { background: var(--erreur); color: var(--sur-statut); }
+.bouton-danger:hover { background: color-mix(in srgb, var(--erreur) 85%, var(--texte)); }
 .bouton-secondaire { background: var(--surface); color: var(--texte); border-color: var(--trait-fort); }
 .bouton:disabled { background: var(--surface-alt); color: var(--texte-attenue); border-color: var(--trait); cursor: not-allowed; }
 
@@ -94,7 +97,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .graphique .ligne.c2, .graphique .ligne.c6 { stroke-dasharray: 8 4; }
 .graphique .ligne.c3, .graphique .ligne.c7 { stroke-dasharray: 8 3 2 3; }
 .graphique .ligne.c4, .graphique .ligne.c8 { stroke-dasharray: 2 3; }
-.graphique text[class^="c"] { stroke: none; font-weight: 700; }
+/* Étiquettes de séries en `texte` : les couleurs de série ne sont garanties qu'à 3:1 (non-texte), pas à 4,5:1 ; la série se lit au motif du trait. */
+.graphique text[class^="c"] { stroke: none; font-weight: 700; fill: var(--texte); }
 
 .nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--espacement-3); }
 .echantillon { border: var(--trait-largeur) solid var(--trait); border-radius: var(--rayon-moyen); overflow: hidden; background: var(--surface); font-size: var(--taille-legende); }
@@ -110,7 +114,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .carte, .modale, .echantillon, pre, code { background: none; box-shadow: none; }
   .scene-modale { background: none; border: var(--trait-largeur) solid var(--trait); }
   .scene-modale .voile { display: none; }
-  .bouton-principal { background: none; color: var(--texte); border: var(--focus-largeur) solid var(--texte); }
+  .bouton-principal, .bouton-danger { background: none; color: var(--texte); border: var(--focus-largeur) solid var(--texte); }
   /* Règle d'impression et de gris (A7) : fonds pleins en contour, intitulés en gras, un motif par série. */
   .bandeau, .pastille, .aplat-or { background: none; }
   .aplat-or { color: var(--texte); border: var(--focus-largeur) solid var(--accent); }

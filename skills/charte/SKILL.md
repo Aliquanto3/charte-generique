@@ -36,6 +36,8 @@ Ignorés par défaut : `dist/`, `node_modules/`, `.venv/`, `.claude/`, `_bmad-ou
 
 Au-delà des couleurs et des polices, vérifie aussi le reste de la charte : logotype, favicon (l'audit signale son absence), filet or, pictogramme (sur fond sombre, version du thème sombre), et liens soulignés (l'audit signale un `text-decoration: none` sans soulignement de remplacement). Ces avertissements sont des `revoir`.
 
+Page rendue (facultatif) : `uv run --group navigateur python -I skills/charte/outils/audit.py --rendu <page HTML ou URL localhost> [--theme sombre|clair]` ouvre la page dans un navigateur sans fenêtre et mesure les contrastes réels (transparences, dégradés, repos, survol, focus, désactivé en info) et l'intention (action destructive = couleur `erreur`). Demande Playwright (groupe `navigateur`) ; sans lui, code 2. Détail : `docs/SKILL-CHARTE.md`.
+
 Classes : `charte` (égale à un jeton), `proche` (ΔE00 < 3, jeton donné), `v1` (valeur de l'ancienne charte, rôle cible donné), `hors-charte` (jeton le plus proche donné). Polices : `v1` (ancienne police de titres) ou `hors-charte`.
 
 Présente les constats par gravité : `hors-charte`, puis `v1`, puis `proche`. Propose les corrections (jeton à utiliser, variable à créer), et n'en applique aucune sans l'accord de l'utilisateur.
