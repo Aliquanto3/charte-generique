@@ -31,6 +31,14 @@ Charte graphique générique, sombre d'abord, pour des applications web, des rap
   claude plugin install charte@charte-generique
   ```
 
+## Plugin `supports` (en test)
+
+Second plugin de la même place de marché : à partir du modèle PowerPoint d'une organisation, le skill `fabriquer-supports` écrit un skill qui génère des présentations à sa charte (27 gabarits, schémas en formes natives, contrôles avant livraison). Version 0.1.0, dépendances dans le groupe `supports` du `pyproject.toml` (python-pptx, lxml, Pillow, cairosvg, pdfplumber, pyspellchecker, playwright) et un navigateur déjà installé. Détail et limites : [`plugins/supports/README.md`](plugins/supports/README.md).
+
+```sh
+claude plugin install supports@charte-generique
+```
+
 ## Aperçu
 
 <table>

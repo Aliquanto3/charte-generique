@@ -1,0 +1,9 @@
+{
+  "name": "supports",
+  "version": "0.1.0",
+  "description": "Fabrique, à partir du modèle PowerPoint d'une organisation, un skill qui génère des présentations à sa charte (gabarits, schémas natifs, contrôles). En test.",
+  "author": { "name": "Aliquanto3" },
+  "repository": "https://github.com/Aliquanto3/charte-generique",
+  "license": "MIT",
+  "keywords": ["powerpoint", "pptx", "presentation", "template", "charte"]
+}

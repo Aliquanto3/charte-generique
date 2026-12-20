@@ -1,0 +1,543 @@
+{
+ "titre": "Choisir une plateforme d'agents IA",
+ "structure": "complete",
+ "destination": "projection",
+ "donnees_fictives": true,
+ "couverture": {
+  "sous_titre": "Support témoin du skill",
+  "image": false
+ },
+ "chapitres": [
+  {
+   "titre": "Le marché converge",
+   "slides": [
+    {
+     "gabarit": "these-et-lignes",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Les trois hyperscalers couvrent le socle agentique, mais optimisent chacun leur propre écosystème",
+     "sources": [
+      [
+       "Microsoft Foundry Agent Service",
+       "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+      ],
+      [
+       "Amazon Bedrock AgentCore",
+       "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      ],
+      [
+       "Gemini Enterprise Agent Platform",
+       "https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview"
+      ]
+     ],
+     "contenu": {
+      "these": {
+       "etiquette": "Ce qui décide",
+       "phrase": "Le cloud déjà maîtrisé pèse plus que l'écart fonctionnel.",
+       "note": "Le choix suit le cloud de confiance, les contrôles d'identité et l'écosystème de données."
+      },
+      "lignes": [
+       {
+        "nom": "Azure AI Foundry",
+        "message": "Le meilleur alignement si le SI est centré sur Azure et Microsoft 365",
+        "details": [
+         [
+          "Socle",
+          "Entra, RBAC, VNet, Application Insights"
+         ],
+         [
+          "Runtime",
+          "Prompt agents et code hébergé"
+         ]
+        ]
+       },
+       {
+        "nom": "AWS Bedrock",
+        "message": "Le choix naturel pour un socle AWS distribué et des équipes cloud autonomes",
+        "details": [
+         [
+          "Socle",
+          "IAM, VPC, CloudWatch, microVM par session"
+         ],
+         [
+          "Runtime",
+          "AgentCore modulaire, multi-framework"
+         ]
+        ]
+       },
+       {
+        "nom": "Google Vertex AI",
+        "message": "Le plus cohérent quand la donnée et l'analytique sont déjà sur GCP",
+        "details": [
+         [
+          "Socle",
+          "IAM, Agent Identity, Model Armor, Agent Gateway"
+         ],
+         [
+          "Runtime",
+          "ADK, Agent Engine, gouvernance intégrée"
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "gabarit": "matrice-statuts",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "La couverture fonctionnelle converge ; l'intégration, l'identité et le modèle opératoire font la différence",
+     "sources": [
+      [
+       "Microsoft Foundry Agent Service",
+       "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+      ],
+      [
+       "Amazon Bedrock AgentCore",
+       "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      ],
+      [
+       "Gemini Enterprise Agent Platform",
+       "https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview"
+      ]
+     ],
+     "contenu": {
+      "critere": "Critère de décision",
+      "colonnes": [
+       {
+        "nom": "Azure AI Foundry"
+       },
+       {
+        "nom": "AWS Bedrock"
+       },
+       {
+        "nom": "Google Vertex AI"
+       }
+      ],
+      "lignes": [
+       {
+        "libelle": "Intégration au SI",
+        "accent": true,
+        "cellules": [
+         {
+          "statut": "a_qualifier",
+          "texte": "Forte avec Azure et Microsoft 365"
+         },
+         {
+          "statut": "a_qualifier",
+          "texte": "Forte avec AWS"
+         },
+         {
+          "statut": "a_qualifier",
+          "texte": "Forte avec Google Cloud"
+         }
+        ]
+       },
+       {
+        "libelle": "Choix de modèles",
+        "cellules": [
+         {
+          "statut": "couvert",
+          "texte": "Catalogue large, dont OpenAI"
+         },
+         {
+          "statut": "couvert",
+          "texte": "Catalogue multi-fournisseurs"
+         },
+         {
+          "statut": "couvert",
+          "texte": "Gemini et modèles tiers"
+         }
+        ]
+       },
+       {
+        "libelle": "Identité agentique",
+        "cellules": [
+         {
+          "statut": "couvert",
+          "texte": "Entra Agent ID et RBAC"
+         },
+         {
+          "statut": "couvert",
+          "texte": "IAM et AgentCore Identity"
+         },
+         {
+          "statut": "couvert",
+          "texte": "SPIFFE, IAM, Agent Identity"
+         }
+        ]
+       },
+       {
+        "libelle": "Réseau privé",
+        "cellules": [
+         {
+          "statut": "couvert",
+          "texte": "VNet et endpoints privés"
+         },
+         {
+          "statut": "couvert",
+          "texte": "VPC et PrivateLink"
+         },
+         {
+          "statut": "couvert",
+          "texte": "VPC et Agent Gateway"
+         }
+        ]
+       },
+       {
+        "libelle": "Observabilité",
+        "cellules": [
+         {
+          "statut": "couvert",
+          "texte": "Tracing, évaluations, App Insights"
+         },
+         {
+          "statut": "couvert",
+          "texte": "CloudWatch et observabilité AgentCore"
+         },
+         {
+          "statut": "couvert",
+          "texte": "Cloud Logging, Trace et évaluation"
+         }
+        ]
+       },
+       {
+        "libelle": "Maturité à éprouver",
+        "accent": true,
+        "cellules": [
+         {
+          "statut": "a_qualifier",
+          "texte": "Évolutions rapides du service"
+         },
+         {
+          "statut": "a_qualifier",
+          "texte": "Assemblage de briques AgentCore"
+         },
+         {
+          "statut": "a_qualifier",
+          "texte": "Nouvelles briques de gouvernance"
+         }
+        ]
+       }
+      ],
+      "legende": {
+       "a_qualifier": "à qualifier en pilote"
+      },
+      "a_retenir": "Aucun vainqueur absolu : la trajectoire cible et les contrôles opérationnels discriminent davantage que les fonctions de base."
+     }
+    },
+    {
+     "gabarit": "entonnoir-et-recommandation",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Pour un assureur, le bon choix est d'abord celui que le contrôle interne peut réellement opérer",
+     "sources": [
+      [
+       "Microsoft Foundry Agent Service",
+       "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+      ],
+      [
+       "Amazon Bedrock AgentCore",
+       "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      ],
+      [
+       "Gemini Enterprise Agent Platform",
+       "https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview"
+      ]
+     ],
+     "contenu": {
+      "etapes": [
+       {
+        "titre": "Cloud de confiance",
+        "points": [
+         "Privilégier la plateforme déjà homologuée",
+         "Localisation, chiffrement, réseau privé",
+         "Réversibilité et dépendances"
+        ]
+       },
+       {
+        "titre": "Contrôle des agents",
+        "points": [
+         "Identité par agent et par utilisateur",
+         "Autorisations sur outils et données",
+         "Traçabilité des actions et des coûts"
+        ]
+       },
+       {
+        "titre": "Industrialisation",
+        "points": [
+         "Tests, évaluations et red team",
+         "Supervision et gestion des incidents",
+         "FinOps : tokens, runtime et outils"
+        ]
+       }
+      ],
+      "recommandation": {
+       "phrase": "Lancer un pilote comparatif sur deux cas d'usage avant d'arbitrer.",
+       "criteres": [
+        [
+         "Sécurité",
+         "même grille pour les finalistes"
+        ],
+        [
+         "Qualité",
+         "mesurée sur les mêmes cas"
+        ],
+        [
+         "Coût",
+         "complet, exploitation comprise"
+        ]
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Un pilote comparatif pour trancher",
+   "slides": [
+    {
+     "gabarit": "chiffres-cles",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Le pilote comparatif tient en douze semaines et tranche sur des mesures, pas sur des démonstrations",
+     "contenu": {
+      "chiffres": [
+       {
+        "valeur": "12",
+        "libelle": "semaines de pilote",
+        "detail": "Cadrage, deux itérations de build, puis mesure à charge réelle"
+       },
+       {
+        "valeur": "2",
+        "libelle": "cas d'usage comparés",
+        "detail": "Gestion de sinistres simples et assistance aux conseillers"
+       },
+       {
+        "valeur": "3",
+        "libelle": "plateformes au départ",
+        "detail": "Deux finalistes retenues après le filtre du cloud de confiance"
+       },
+       {
+        "valeur": "40",
+        "libelle": "scénarios d'évaluation",
+        "detail": "Les mêmes jeux de tests rejoués sur chaque plateforme"
+       }
+      ]
+     }
+    },
+    {
+     "gabarit": "avant-apres",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Passer d'expérimentations dispersées à un socle agentique commun change la nature du risque",
+     "contenu": {
+      "avant": {
+       "etiquette": "Aujourd'hui",
+       "titre": "Chaque équipe choisit sa plateforme",
+       "points": [
+        "Des agents construits projet par projet, sans identité propre",
+        "Des droits hérités du compte de leur concepteur",
+        "Des coûts répartis sur plusieurs budgets, **invisibles au global**",
+        "Aucune revue de sécurité commune avant la mise en service"
+       ]
+      },
+      "apres": {
+       "etiquette": "Cible à douze mois",
+       "titre": "Un socle commun, des usages libres",
+       "points": [
+        "Une identité et un cycle de vie pour chaque agent",
+        "Des autorisations accordées **outil par outil**",
+        "Un suivi des coûts par agent et par direction",
+        "Une mise en service conditionnée à une évaluation"
+       ]
+      },
+      "a_retenir": "Le socle ne bride pas les équipes métier : il leur évite de refaire, chacune, le travail de sécurité."
+     }
+    },
+    {
+     "gabarit": "phrase-forte",
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "La décision porte moins sur la technologie que sur la capacité à l'exploiter dans la durée",
+     "contenu": {
+      "etiquette": "Notre conviction",
+      "phrase": "La meilleure plateforme est celle que vos équipes sauront opérer, contrôler et faire évoluer.",
+      "complement": "L'écart fonctionnel entre éditeurs se referme en quelques mois ; les compétences et les contrôles se construisent en années.",
+      "appuis": [
+       {
+        "valeur": "3",
+        "libelle": "filtres appliqués dans l'ordre : confiance, contrôle, industrialisation"
+       },
+       {
+        "valeur": "2",
+        "libelle": "finalistes comparées sur les mêmes cas d'usage"
+       },
+       {
+        "valeur": "1",
+        "libelle": "grille de mesure commune, partagée avec le contrôle interne"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "titre": "Le plan de mission",
+   "slides": [
+    {
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Deux cas d'usage concentrent près des deux tiers des demandes : ils porteront le pilote",
+     "gabarit": "barres-classees",
+     "contenu": {
+      "unite": "k",
+      "series": [
+       {
+        "libelle": "Questions sur les garanties",
+        "valeur": 310,
+        "accent": true
+       },
+       {
+        "libelle": "Suivi d'un remboursement",
+        "valeur": 240,
+        "accent": true
+       },
+       {
+        "libelle": "Déclaration de sinistre simple",
+        "valeur": 180
+       },
+       {
+        "libelle": "Changement de situation",
+        "valeur": 95
+       },
+       {
+        "libelle": "Résiliation",
+        "valeur": 60
+       }
+      ],
+      "note": "Demandes d'adhérents traitées en 2026, en milliers.",
+      "cle": {
+       "etiquette": "Les deux premiers motifs",
+       "valeur": "62 %",
+       "libelle": "des demandes des adhérents",
+       "note": "Soit 550 000 demandes sur 885 000 : assez de volume pour mesurer, et des parcours simples à faire valider par les métiers."
+      }
+     }
+    },
+    {
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Trois phases sur quinze semaines, rythmées par un comité de pilotage mensuel",
+     "gabarit": "planning",
+     "contenu": {
+      "periodes": [
+       "Janvier",
+       "Février",
+       "Mars",
+       "Avril"
+      ],
+      "bandeau": "2027",
+      "phases": [
+       {
+        "titre": "Phase 1 : Cadrage",
+        "objectif": "Objectif : retenir deux plateformes et deux cas d'usage",
+        "debut": 0,
+        "fin": 0,
+        "jalons": [
+         {
+          "col": 0,
+          "libelle": "Lancement et 6 entretiens",
+          "type": "entretien"
+         }
+        ],
+        "livrables": [
+         {
+          "col": 1,
+          "libelle": "Grille de mesure",
+          "format": "excel"
+         }
+        ]
+       },
+       {
+        "titre": "Phase 2 : Pilote comparatif",
+        "objectif": "Objectif : mesurer les deux finalistes sur les mêmes scénarios",
+        "debut": 1,
+        "fin": 2,
+        "jalons": [
+         {
+          "col": 1,
+          "libelle": "2 ateliers de conception",
+          "type": "atelier"
+         },
+         {
+          "col": 2,
+          "libelle": "Revue de mi-parcours",
+          "type": "arbitrage"
+         }
+        ],
+        "livrables": [
+         {
+          "col": 3,
+          "libelle": "Rapport de mesure",
+          "format": "powerpoint"
+         }
+        ]
+       },
+       {
+        "titre": "Phase 3 : Bilan et trajectoire",
+        "objectif": "Objectif : arbitrer et chiffrer le déploiement",
+        "debut": 3,
+        "fin": 3,
+        "jalons": [
+         {
+          "col": 3,
+          "libelle": "Restitution au comité des risques",
+          "type": "restitution"
+         }
+        ],
+        "livrables": [
+         {
+          "col": 3,
+          "libelle": "Trajectoire de déploiement",
+          "format": "powerpoint"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "sur_titre": "Plateformes d'agents IA",
+     "titre": "Plus de la moitié de la charge porte sur le pilote, là où se construisent les preuves",
+     "gabarit": "repartition",
+     "contenu": {
+      "parts": [
+       {
+        "libelle": "Phase 1 : Cadrage",
+        "valeur": 26,
+        "details": [
+         "19 jours sur 73",
+         "4 semaines, en janvier"
+        ]
+       },
+       {
+        "libelle": "Phase 2 : Pilote comparatif",
+        "valeur": 55,
+        "accent": true,
+        "details": [
+         "40 jours sur 73",
+         "8 semaines, en février et mars"
+        ]
+       },
+       {
+        "libelle": "Phase 3 : Bilan",
+        "valeur": 19,
+        "details": [
+         "14 jours sur 73",
+         "3 semaines, en avril"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "fin": {
+  "accroche": "Décision attendue : lancer le pilote comparatif en janvier",
+  "texte": "Deux finalistes, douze semaines, une grille de mesure commune."
+ }
+}

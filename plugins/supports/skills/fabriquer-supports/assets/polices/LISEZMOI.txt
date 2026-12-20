@@ -1,0 +1,6 @@
+Carlito (Regular, Bold) - Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito).
+Licence : SIL Open Font License 1.1 (https://openfontlicense.org).
+Source : https://fonts.google.com/specimen/Carlito
+
+Usage dans ce skill : police de mesure pour calculer la mise en page dans le navigateur.
+Elle n'est jamais embarquée dans les fichiers livrés, qui emploient la police du masque (Aptos).
