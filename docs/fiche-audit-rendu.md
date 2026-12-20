@@ -1,6 +1,6 @@
 # Fiche : audit de la page rendue (`audit --rendu`)
 
-Piste 5 de `docs/veille-concurrence-2026-12-20.md` (source : XIAS). Statut : à valider.
+Piste 5 de `docs/veille-concurrence-2026-12-20.md` (source : XIAS). Statut : validée, implémentée.
 
 ## Objectif
 L'audit statique lit le code. Il ne voit ni la couleur réellement peinte (dégradés, transparences, `color-mix`, héritage), ni les états. Le nouveau mode ouvre une page dans un navigateur sans fenêtre et mesure ce que l'œil voit.

@@ -1,6 +1,7 @@
 """Audit de charte : relève les couleurs et polices d'un dépôt et les classe par rapport à la charte.
 
 Usage : uv run --no-project python -I audit.py <dépôt> [--ignorer GLOB]... [--markdown | --json] [--strict]
+        uv run --group navigateur python -I audit.py [<dépôt>] --rendu CIBLE [--rendu CIBLE]... [--theme sombre|clair]
 
 Classes de couleur :
 - `charte` : égale à un jeton v2 d'un des deux thèmes ;
@@ -13,7 +14,14 @@ lien dont le soulignement est retiré (`text-decoration: none`) sans soulignemen
 
 Polices : `v1` pour Fredoka, `hors-charte` pour toute famille hors des piles de la charte.
 Code de sortie 0, ou 1 avec `--strict` s'il reste du `hors-charte` ou du `v1`.
-Bibliothèque standard seulement.
+
+Mode `--rendu CIBLE` (répétable ; le dépôt devient facultatif) : ouvre une page HTML locale ou une URL localhost dans un
+navigateur sans fenêtre (Playwright, groupe `navigateur`), en thème sombre et clair (`--theme` n'en garde qu'un), et mesure
+les contrastes réels (fonds composés, transparences, dégradés au pire arrêt ; image de fond : `revoir`) au repos, au survol,
+au focus (avec l'anneau, 3:1) et désactivé (information seulement), plus le jeton par intention (action destructive = `erreur`).
+Voir `rendu.py`. `--json` ajoute la clé `rendu` ; `--strict` échoue aussi sur un échec `contraste`, `focus` ou `intention`.
+Sans Playwright ou sans navigateur : message et code de sortie 2. URL distante refusée (code 2).
+Bibliothèque standard seulement (Playwright n'est importé que par `rendu.py`, à l'exécution du mode `--rendu`).
 """
 from __future__ import annotations
 
@@ -29,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # `-I` ne met pas le dossier du script dans sys.path
 
+import rendu  # noqa: E402
 from couleurs import de00  # noqa: E402
 from jetons import THEMES, charger  # noqa: E402
 
@@ -358,17 +367,38 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("depot", type=Path)
+    ap.add_argument("depot", type=Path, nargs="?")
     ap.add_argument("--ignorer", action="append", default=[], metavar="GLOB")
+    ap.add_argument("--rendu", action="append", default=[], metavar="CIBLE", help="page HTML locale ou URL localhost à mesurer dans un navigateur")
+    ap.add_argument("--theme", choices=THEMES, help="un seul thème pour --rendu (les deux par défaut)")
     fmt = ap.add_mutually_exclusive_group()
     fmt.add_argument("--markdown", action="store_true")
     fmt.add_argument("--json", action="store_true")
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args(argv)
-    res = auditer(a.depot.resolve(), a.ignorer)
-    print(json.dumps(res, ensure_ascii=False, indent=2) if a.json else texte(res, a.markdown))
-    r = res["resume"]
-    reste = r["couleurs"]["hors-charte"] + r["couleurs"]["v1"] + r["polices"]["hors-charte"] + r["polices"]["v1"]
+    if a.depot is None and not a.rendu:
+        ap.error("le dépôt est obligatoire sans --rendu")
+    res = auditer(a.depot.resolve(), a.ignorer) if a.depot else None
+    rendus = []
+    if a.rendu:
+        try:
+            rendus = [rendu.auditer_rendu(c, (a.theme,) if a.theme else THEMES) for c in a.rendu]
+        except (ValueError, rendu.RenduIndisponible) as e:
+            print(str(e), file=sys.stderr)
+            return 2
+    if a.json:
+        sortie = dict(res) if res else {}
+        if a.rendu:
+            sortie["rendu"] = rendus
+        print(json.dumps(sortie, ensure_ascii=False, indent=2))
+    else:
+        blocs = ([texte(res, a.markdown)] if res else []) + [rendu.texte_rendu(r, a.markdown) for r in rendus]
+        print("\n\n".join(blocs))
+    reste = 0
+    if res:
+        r = res["resume"]
+        reste = r["couleurs"]["hors-charte"] + r["couleurs"]["v1"] + r["polices"]["hors-charte"] + r["polices"]["v1"]
+    reste += sum(rendu.nb_echecs(r) for r in rendus)
     return 1 if a.strict and reste else 0
 
 

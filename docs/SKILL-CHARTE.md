@@ -55,6 +55,28 @@ Des avertissements `revoir` s'ajoutent au rapport (sans effet sur `--strict`) : 
 
 Les polices sont classées `v1` (l'ancienne police de titres) ou `hors-charte` (famille absente des piles de la charte).
 
+### Page rendue : `--rendu`
+
+L'audit statique lit le code ; `--rendu CIBLE` mesure ce que l'œil voit, dans un navigateur sans fenêtre.
+
+```sh
+uv run --group navigateur python -I skills/charte/outils/audit.py [<dépôt>] --rendu CIBLE [--rendu CIBLE]... [--theme sombre|clair] [--markdown | --json] [--strict]
+```
+
+- `--rendu CIBLE` (répétable) : un fichier HTML local ou une URL `http://localhost…`, `127.0.0.1`, `[::1]`. Une URL distante est refusée (code 2). Le dépôt devient facultatif ; sans `--rendu`, il reste obligatoire.
+- `--theme` : `sombre` ou `clair` ; sans lui, les deux thèmes. Le thème est posé de deux façons : préférence système émulée et `data-theme` sur `<html>`.
+- Installation : Playwright vient du groupe facultatif `navigateur` du `pyproject.toml` (`uv run --group navigateur …`, ~40 Mo, seulement pour ce mode ; le reste du skill reste en bibliothèque standard). Sans lui : message et code de sortie 2.
+- Navigateur : Edge, puis Chrome, déjà installés (rien à télécharger), puis le Chromium de Playwright. Si aucun n'est lançable, le message propose `uv run --group navigateur playwright install chromium` (~150 Mo) ; rien n'est jamais téléchargé automatiquement.
+- Mesuré :
+  - le contraste de chaque élément porteur de texte : couleur du texte (opacité comprise) contre le fond calculé en remontant les ancêtres et en composant les fonds semi-transparents ; sur un dégradé, le pire arrêt ; sur une image de fond, un constat `revoir` (non mesurable) ;
+  - seuils WCAG 2.2 : 4,5:1, ou 3:1 pour le grand texte (≥ 24 px, ou ≥ 18,66 px en gras) ;
+  - états des liens, boutons, champs et `[tabindex]` : repos, survol, focus clavier (avec l'anneau de focus, ≥ 3:1 contre le fond) et désactivé ;
+  - jeton par intention : un bouton ou lien dont le libellé, l'`aria-label` ou la classe dit une action destructive (supprimer, effacer, retirer, delete, remove, `danger`, `destructi…`) doit porter la couleur `erreur` du thème (fond, texte ou bordure, ΔE00 < 3) : sinon échec `intention`.
+- Désactivé : mesuré et rapporté en `info`, jamais en échec (WCAG l'exempte).
+- Sortie : par cible et par thème, une ligne par constat (`échec`, `revoir` ou `info`, puis le type `contraste`, `focus`, `intention`, `image` ou `désactivé`, le sélecteur court, le texte tronqué à 30 caractères, l'état et le détail), puis un bilan chiffré. `--markdown` : même contenu en tableau. `--json` ajoute la clé `rendu`.
+- `--strict` : code 1 aussi s'il reste un échec `contraste`, `focus` ou `intention`.
+- Limites : l'opacité d'un ancêtre n'est appliquée qu'au texte, pas aux fonds ; les remplissages SVG derrière un texte SVG ne sont pas vus ; rôles ARIA, navigation clavier complète, taille des cibles et polices restent hors périmètre.
+
 ## Mode `migrer`
 
 ```sh
