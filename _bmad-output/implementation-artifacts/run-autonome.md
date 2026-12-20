@@ -48,3 +48,5 @@ Au plus 1 stories en développement à la fois
 - 2026-12-20 19:19 · 8.1 · review · passe 2, 1 medium corrigé (fontconfig hors /tmp partagé) · 2d11a38
 - 2026-12-20 19:28 · 8.1 · fusion · PR #22 MERGED · e860a97
 - 2026-12-20 19:29 · release · dev · notes v1.2.0 ·
+- 2026-12-20 20:16 · 8.1 · fusion · PR #24 MERGED (rendu Windows, supports 0.1.1) · 42b5d04
+- 2026-12-20 20:16 · release · dev · notes v1.2.1 ·
